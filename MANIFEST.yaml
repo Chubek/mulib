@@ -7,9 +7,9 @@ inspiration:
 - ctl (user-supplied)
 - klib (user-supplied)
 license: MIT
-module_count: 2059
+module_count: 2283
 implemented_module_count: 1557
-bounded_module_count: 502
+bounded_module_count: 726
 modules:
 - name: container-core
   header: kernels/mulib-container-core.h
@@ -16053,6 +16053,1800 @@ modules:
   purpose: "Persistent KronQL promises and typed application jobs with caller-clocked dispatch."
   dependencies: [date, endian, evtsched, kvdb]
   status: implemented
+- name: microjs-object
+  header: kernels/mulib-microjs-object.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Bounded own data descriptors and prototype-chain lookup; nonwritable/nonconfigurable enforcement."
+  dependencies: []
+  status: bounded
+- name: microjs-symbol
+  header: kernels/mulib-microjs-symbol.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Monotonic symbol identifiers and bounded registry with borrowed keys."
+  dependencies: []
+  status: bounded
+- name: microjs-bigint
+  header: kernels/mulib-microjs-bigint.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "BigInt literal parsing and checked arithmetic on bounded bigint."
+  dependencies: [bigint]
+  status: bounded
+- name: microjs-coercion
+  header: kernels/mulib-microjs-coercion.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Primitive truthiness, strict numeric equality and ToInt32 modulo."
+  dependencies: []
+  status: bounded
+- name: microjs-realm
+  header: kernels/mulib-microjs-realm.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Bounded realm registry with global and intrinsic handles."
+  dependencies: []
+  status: bounded
+- name: microjs-exception
+  header: kernels/mulib-microjs-exception.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Completion records and finally override rule."
+  dependencies: []
+  status: bounded
+- name: microjs-proxy
+  header: kernels/mulib-microjs-proxy.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Get-trap invariant for nonconfigurable nonwritable data properties."
+  dependencies: [microjs-object]
+  status: bounded
+- name: microjs-iterator
+  header: kernels/mulib-microjs-iterator.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Bounded next/close state and callback iterator."
+  dependencies: []
+  status: bounded
+- name: microjs-generator
+  header: kernels/mulib-microjs-generator.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Generator lifecycle transitions with resumable host callback."
+  dependencies: []
+  status: bounded
+- name: microjs-async
+  header: kernels/mulib-microjs-async.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "One-shot deferred continuation posted to a caller-provided queue."
+  dependencies: []
+  status: bounded
+- name: microjs-agent
+  header: kernels/mulib-microjs-agent.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Agent identity and cluster equality."
+  dependencies: []
+  status: bounded
+- name: microjs-weakref
+  header: kernels/mulib-microjs-weakref.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Weak handle clearing against host liveness predicate."
+  dependencies: []
+  status: bounded
+- name: microjs-regexp
+  header: kernels/mulib-microjs-regexp.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Literal UTF-16 substring matching with sticky mode and ASCII case folding."
+  dependencies: []
+  status: bounded
+- name: microjs-buffer
+  header: kernels/mulib-microjs-buffer.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Owned zeroed ArrayBuffer-like bytes, detach, little-endian uint32 access."
+  dependencies: []
+  status: bounded
+- name: microjs-atomics
+  header: kernels/mulib-microjs-atomics.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "C11 sequentially consistent int32 load/store/add/compare exchange."
+  dependencies: []
+  status: bounded
+- name: microjs-intrinsics
+  header: kernels/mulib-microjs-intrinsics.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Bounded intrinsic registry with duplicate detection."
+  dependencies: []
+  status: bounded
+- name: microjs-debug
+  header: kernels/mulib-microjs-debug.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Bounded stack trace push/pop and top-frame access."
+  dependencies: []
+  status: bounded
+- name: bigint
+  header: kernels/mulib-bigint.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Signed bounded 256-bit integer add/subtract, multiply, decimal parse and format."
+  dependencies: []
+  status: bounded
+- name: floatparse
+  header: kernels/mulib-floatparse.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Bounded decimal syntax validation and C strtod conversion."
+  dependencies: []
+  status: bounded
+- name: floatformat
+  header: kernels/mulib-floatformat.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Round-trip candidate search using snprintf/strtod in current C locale."
+  dependencies: []
+  status: bounded
+- name: utf16
+  header: kernels/mulib-utf16.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "UTF-8/WTF-8 decoding to native-endian UTF-16 and UTF-16 encoding."
+  dependencies: []
+  status: bounded
+- name: wtf8
+  header: kernels/mulib-wtf8.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Lossless UTF-16/WTF-8 conversions."
+  dependencies: [utf16]
+  status: bounded
+- name: unicode-ident
+  header: kernels/mulib-unicode-ident.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Generated ID_Start and ID_Continue Unicode property range lookup, with ECMAScript dollar, underscore and join controls."
+  dependencies: []
+  status: bounded
+- name: timezone
+  header: kernels/mulib-timezone.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Fixed offset conversion and validated transition lookup."
+  dependencies: []
+  status: bounded
+- name: locale-collation
+  header: kernels/mulib-locale-collation.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "ASCII case-insensitive lexicographic comparison."
+  dependencies: []
+  status: bounded
+- name: locale-number
+  header: kernels/mulib-locale-number.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Decimal integer grouping with caller-supplied separator."
+  dependencies: []
+  status: bounded
+- name: locale-datetime
+  header: kernels/mulib-locale-datetime.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Validated Gregorian ISO calendar date formatting."
+  dependencies: []
+  status: bounded
+- name: locale-plural
+  header: kernels/mulib-locale-plural.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "English and French integer cardinal one/other selection."
+  dependencies: []
+  status: bounded
+- name: locale-segment
+  header: kernels/mulib-locale-segment.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "UTF-8 code point boundary iteration."
+  dependencies: []
+  status: bounded
+- name: html-entities
+  header: kernels/mulib-html-entities.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "HTML5 named reference table (including legacy spellings), longest matching, attribute ambiguity checks and numeric scalar/remapping rules."
+  dependencies: []
+  status: bounded
+- name: html-encoding
+  header: kernels/mulib-html-encoding.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "BOM detection, explicit transport-label fallback, Windows-1252 default."
+  dependencies: []
+  status: bounded
+- name: html-parser
+  header: kernels/mulib-html-parser.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Incremental ASCII tag/text tokenizer with quoted attribute awareness, callback pause and byte budget."
+  dependencies: []
+  status: bounded
+- name: html-fragment
+  header: kernels/mulib-html-fragment.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Fragment tokenization through incremental parser with byte limit."
+  dependencies: [html-parser]
+  status: bounded
+- name: html-elements
+  header: kernels/mulib-html-elements.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Classification of HTML void elements."
+  dependencies: []
+  status: bounded
+- name: html-attributes
+  header: kernels/mulib-html-attributes.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Boolean reflection and bounded enumerated attribute lookup."
+  dependencies: []
+  status: bounded
+- name: html-script
+  header: kernels/mulib-html-script.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Script scheduling class for classic and module scripts."
+  dependencies: []
+  status: bounded
+- name: html-form
+  header: kernels/mulib-html-form.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Required text and bounded numeric range validation helpers."
+  dependencies: []
+  status: bounded
+- name: html-template
+  header: kernels/mulib-html-template.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Template fragment handle lifecycle; explicit ownership transfer."
+  dependencies: []
+  status: bounded
+- name: html-custom-element
+  header: kernels/mulib-html-custom-element.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "ASCII custom-element name validation including reserved names."
+  dependencies: []
+  status: bounded
+- name: html-iframe
+  header: kernels/mulib-html-iframe.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Frame metadata and child attachment validation."
+  dependencies: []
+  status: bounded
+- name: html-editing
+  header: kernels/mulib-html-editing.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Transactional UTF-16 text splice on caller buffer."
+  dependencies: []
+  status: bounded
+- name: html-serialize
+  header: kernels/mulib-html-serialize.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Escape text and quoted attribute values into owned output."
+  dependencies: []
+  status: bounded
+- name: dom-observer
+  header: kernels/mulib-dom-observer.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Bounded mutation record queue with synchronous batch drain."
+  dependencies: []
+  status: bounded
+- name: dom-shadow
+  header: kernels/mulib-dom-shadow.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Host/root attachment record with open/closed mode."
+  dependencies: []
+  status: bounded
+- name: dom-slot
+  header: kernels/mulib-dom-slot.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "First matching named-slot lookup over borrowed name records."
+  dependencies: []
+  status: bounded
+- name: dom-eventpath
+  header: kernels/mulib-dom-eventpath.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Build bounded ancestor path via host parent callback, reject cycles."
+  dependencies: []
+  status: bounded
+- name: dom-tokenlist
+  header: kernels/mulib-dom-tokenlist.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "ASCII whitespace token containment and validation."
+  dependencies: []
+  status: bounded
+- name: dom-collection
+  header: kernels/mulib-dom-collection.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Live indexed access through count/item callbacks."
+  dependencies: []
+  status: bounded
+- name: dom-traversal
+  header: kernels/mulib-dom-traversal.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Bounded preorder successor via first-child/next-sibling/parent callbacks."
+  dependencies: []
+  status: bounded
+- name: dom-selection
+  header: kernels/mulib-dom-selection.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Selection anchor/focus offsets and collapsed predicate."
+  dependencies: []
+  status: bounded
+- name: dom-implementation
+  header: kernels/mulib-dom-implementation.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Document factory dispatch by document kind."
+  dependencies: []
+  status: bounded
+- name: dom-handle
+  header: kernels/mulib-dom-handle.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Generation-checked bounded native handles with release."
+  dependencies: []
+  status: bounded
+- name: dom-lifetime
+  header: kernels/mulib-dom-lifetime.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Explicit retain/release with checked reference count and finalizer callback."
+  dependencies: []
+  status: bounded
+- name: webidl-convert
+  header: kernels/mulib-webidl-convert.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Modulo signed/unsigned integer conversion, clamp ties-to-even and boolean."
+  dependencies: []
+  status: bounded
+- name: webidl-overload
+  header: kernels/mulib-webidl-overload.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Arity-based unique candidate selection."
+  dependencies: []
+  status: bounded
+- name: webidl-dictionary
+  header: kernels/mulib-webidl-dictionary.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Required field presence validation and default substitution."
+  dependencies: []
+  status: bounded
+- name: webidl-union
+  header: kernels/mulib-webidl-union.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Unique type-mask branch selection."
+  dependencies: []
+  status: bounded
+- name: webidl-callback
+  header: kernels/mulib-webidl-callback.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Host callback invocation with non-reentrant guard."
+  dependencies: []
+  status: bounded
+- name: webidl-platformobject
+  header: kernels/mulib-webidl-platformobject.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Native object brand check with bounded interface inheritance chain."
+  dependencies: []
+  status: bounded
+- name: webidl-exposure
+  header: kernels/mulib-webidl-exposure.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Realm-mask, secure context and feature gate predicate."
+  dependencies: []
+  status: bounded
+- name: webidl-exception
+  header: kernels/mulib-webidl-exception.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "DOMException name lookup for selected legacy codes."
+  dependencies: []
+  status: bounded
+- name: webidl-wrappercache
+  header: kernels/mulib-webidl-wrappercache.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Bounded per-realm native-to-wrapper cache with explicit removal."
+  dependencies: []
+  status: bounded
+- name: webidl-install
+  header: kernels/mulib-webidl-install.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Ordered interface installation through host callback; stop on first failure."
+  dependencies: []
+  status: bounded
+- name: whatwg-url
+  header: kernels/mulib-whatwg-url.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Strict ASCII HTTP(S) URL decomposition into borrowed scheme/authority/path/query/fragment."
+  dependencies: []
+  status: bounded
+- name: urlsearchparams
+  header: kernels/mulib-urlsearchparams.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Form URL encoding and percent/plus decoding of individual components."
+  dependencies: []
+  status: bounded
+- name: punycode
+  header: kernels/mulib-punycode.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "RFC 3492 encoding of bounded Unicode scalar labels."
+  dependencies: []
+  status: bounded
+- name: idna
+  header: kernels/mulib-idna.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Strict ASCII DNS label validation and lowercase normalization."
+  dependencies: []
+  status: bounded
+- name: publicsuffix
+  header: kernels/mulib-publicsuffix.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Longest exact/wildcard/exception suffix match against caller-supplied rule list."
+  dependencies: []
+  status: bounded
+- name: mime-sniff
+  header: kernels/mulib-mime-sniff.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Signature detection for PNG, GIF, JPEG, PDF and WebP."
+  dependencies: []
+  status: bounded
+- name: web-encoding
+  header: kernels/mulib-web-encoding.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "UTF-8 validation/replacement and Windows-1252 decoding."
+  dependencies: []
+  status: bounded
+- name: brotli
+  header: kernels/mulib-brotli.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Bounded Brotli window-bit header decoder."
+  dependencies: []
+  status: bounded
+- name: hpack
+  header: kernels/mulib-hpack.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "HPACK prefix integer codec with overflow/truncation checks."
+  dependencies: []
+  status: bounded
+- name: http2-session
+  header: kernels/mulib-http2-session.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Checked flow control window accounting and stream ID allocation."
+  dependencies: []
+  status: bounded
+- name: fetch-request
+  header: kernels/mulib-fetch-request.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "HTTP method token validation and forbidden method check."
+  dependencies: []
+  status: bounded
+- name: fetch-response
+  header: kernels/mulib-fetch-response.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Status validation and null-body status classification."
+  dependencies: []
+  status: bounded
+- name: fetch-headers
+  header: kernels/mulib-fetch-headers.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Validate HTTP header names and values, normalized case-insensitive lookup."
+  dependencies: []
+  status: bounded
+- name: fetch-body
+  header: kernels/mulib-fetch-body.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Owned byte body with one-shot consume and explicit release."
+  dependencies: []
+  status: bounded
+- name: fetch-cors
+  header: kernels/mulib-fetch-cors.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Access-Control-Allow-Origin and credentials check with exact serialized origins."
+  dependencies: []
+  status: bounded
+- name: fetch-credentials
+  header: kernels/mulib-fetch-credentials.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Credentials inclusion predicate for omit/same-origin/include."
+  dependencies: []
+  status: bounded
+- name: fetch-redirect
+  header: kernels/mulib-fetch-redirect.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Redirect status detection and method rewrite predicate."
+  dependencies: []
+  status: bounded
+- name: fetch-referrer
+  header: kernels/mulib-fetch-referrer.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Decision for no-referrer, origin, strict-origin and strict-origin-when-cross-origin."
+  dependencies: []
+  status: bounded
+- name: fetch-integrity
+  header: kernels/mulib-fetch-integrity.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Constant-time digest equality for host-computed digest."
+  dependencies: []
+  status: bounded
+- name: fetch-preflight-cache
+  header: kernels/mulib-fetch-preflight-cache.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Expiry and exact origin/URL/method/credential key lookup."
+  dependencies: []
+  status: bounded
+- name: web-csp
+  header: kernels/mulib-web-csp.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Tokenized directive lookup, first duplicate wins. No authorization decision."
+  dependencies: []
+  status: bounded
+- name: web-coop
+  header: kernels/mulib-web-coop.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Exact recognized policy token to numeric ID; unknown returns -1."
+  dependencies: []
+  status: bounded
+- name: web-coep
+  header: kernels/mulib-web-coep.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Exact recognized policy token to numeric ID; unknown returns -1."
+  dependencies: []
+  status: bounded
+- name: web-corp
+  header: kernels/mulib-web-corp.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Exact recognized policy token to numeric ID; unknown returns -1."
+  dependencies: []
+  status: bounded
+- name: web-mixedcontent
+  header: kernels/mulib-web-mixedcontent.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Recognize three host policy labels; not a standard HTTP header parser."
+  dependencies: []
+  status: bounded
+- name: web-hsts
+  header: kernels/mulib-web-hsts.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Checked max-age expiry calculation with saturation."
+  dependencies: []
+  status: bounded
+- name: web-securecontext
+  header: kernels/mulib-web-securecontext.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Conservative HTTPS plus secure ancestor predicate."
+  dependencies: []
+  status: bounded
+- name: web-permissions-policy
+  header: kernels/mulib-web-permissions-policy.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Explicit feature mask intersection and permission check."
+  dependencies: []
+  status: bounded
+- name: web-trustedtypes
+  header: kernels/mulib-web-trustedtypes.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Brand and policy identity check for host-created trusted values."
+  dependencies: []
+  status: bounded
+- name: web-storagekey
+  header: kernels/mulib-web-storagekey.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Exact equality of serialized origin, top-level site and nonce."
+  dependencies: []
+  status: bounded
+- name: web-site
+  header: kernels/mulib-web-site.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Schemeful-site equality on precomputed registrable domains."
+  dependencies: []
+  status: bounded
+- name: web-sandboxflags
+  header: kernels/mulib-web-sandboxflags.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Conservative union of inherited restriction masks."
+  dependencies: []
+  status: bounded
+- name: web-readablestream
+  header: kernels/mulib-web-readablestream.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Bounded owned byte FIFO with close/error and pull semantics."
+  dependencies: []
+  status: bounded
+- name: web-writablestream
+  header: kernels/mulib-web-writablestream.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Synchronous bounded sink writes with close/failure state."
+  dependencies: []
+  status: bounded
+- name: web-transformstream
+  header: kernels/mulib-web-transformstream.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Synchronous byte transform callback with bounded output."
+  dependencies: []
+  status: bounded
+- name: web-streamqueue
+  header: kernels/mulib-web-streamqueue.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "High-water-mark desired size and checked queue accounting."
+  dependencies: []
+  status: bounded
+- name: web-abort
+  header: kernels/mulib-web-abort.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "One-shot abort with reason and bounded listener callbacks."
+  dependencies: []
+  status: bounded
+- name: web-blob
+  header: kernels/mulib-web-blob.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Owned byte blob, slice with signed indices and explicit free."
+  dependencies: []
+  status: bounded
+- name: web-file
+  header: kernels/mulib-web-file.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Owned file name, last-modified metadata and blob bytes."
+  dependencies: [web-blob]
+  status: bounded
+- name: web-filereader
+  header: kernels/mulib-web-filereader.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Synchronous blob-to-owned-buffer read."
+  dependencies: [web-blob]
+  status: bounded
+- name: web-formdata
+  header: kernels/mulib-web-formdata.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Ordered borrowed name/value entries and duplicate-aware append."
+  dependencies: []
+  status: bounded
+- name: web-structuredclone
+  header: kernels/mulib-web-structuredclone.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Owned byte copy and transfer of ArrayBuffer backing store."
+  dependencies: [microjs-buffer]
+  status: bounded
+- name: web-messageport
+  header: kernels/mulib-web-messageport.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Bounded queued host message handles and close state."
+  dependencies: []
+  status: bounded
+- name: web-broadcast
+  header: kernels/mulib-web-broadcast.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Channel and storage key match predicate for routing."
+  dependencies: [web-storagekey]
+  status: bounded
+- name: web-textcodec
+  header: kernels/mulib-web-textcodec.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "UTF-16 to UTF-8 USVString encoding and bounded streaming UTF-8 decoding with replacement, fatal and BOM options."
+  dependencies: [utf16]
+  status: bounded
+  example: examples/modules/web-textcodec.c
+- name: web-compressionstream
+  header: kernels/mulib-web-compressionstream.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Algorithm name selection for provider-backed compression."
+  dependencies: []
+  status: bounded
+- name: web-bloburl
+  header: kernels/mulib-web-bloburl.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Origin-scoped opaque object registry lookup/revocation."
+  dependencies: []
+  status: bounded
+- name: web-console
+  header: kernels/mulib-web-console.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Severity-tagged message forwarding to host."
+  dependencies: []
+  status: bounded
+- name: web-performance
+  header: kernels/mulib-web-performance.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Caller-clocked monotonic-relative time and duration validation."
+  dependencies: []
+  status: bounded
+- name: web-reporting
+  header: kernels/mulib-web-reporting.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Bounded report queue with origin/type and timestamp."
+  dependencies: []
+  status: bounded
+- name: web-eventsource
+  header: kernels/mulib-web-eventsource.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "SSE line field split and CR trimming."
+  dependencies: []
+  status: bounded
+- name: web-xhr
+  header: kernels/mulib-web-xhr.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Ready-state transition checking."
+  dependencies: []
+  status: bounded
+- name: web-beacon
+  header: kernels/mulib-web-beacon.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Bounded keepalive payload reservation and release."
+  dependencies: []
+  status: bounded
+- name: web-crypto
+  header: kernels/mulib-web-crypto.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Explicit entropy provider dispatch with Web Crypto getRandomValues byte limit."
+  dependencies: []
+  status: bounded
+- name: indexeddb-key
+  header: kernels/mulib-indexeddb-key.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Non-NaN numeric and byte string keys with deterministic ordering."
+  dependencies: []
+  status: bounded
+- name: indexeddb-store
+  header: kernels/mulib-indexeddb-store.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Bounded ordered borrowed records and atomic in-memory batches."
+  dependencies: [indexeddb-key]
+  status: bounded
+- name: indexeddb-index
+  header: kernels/mulib-indexeddb-index.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Secondary index uniqueness validation against caller-supplied key list."
+  dependencies: [indexeddb-key]
+  status: bounded
+- name: indexeddb-transaction
+  header: kernels/mulib-indexeddb-transaction.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Explicit transaction state and commit/rollback callback dispatch."
+  dependencies: []
+  status: bounded
+- name: indexeddb-cursor
+  header: kernels/mulib-indexeddb-cursor.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Forward/reverse cursor over an immutable ordered store snapshot."
+  dependencies: [indexeddb-store]
+  status: bounded
+- name: indexeddb-request
+  header: kernels/mulib-indexeddb-request.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "One-shot pending/result/error settlement."
+  dependencies: []
+  status: bounded
+- name: web-cachestorage
+  header: kernels/mulib-web-cachestorage.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Bounded exact URL entries; lookup matches only GET."
+  dependencies: []
+  status: bounded
+- name: web-storagequota
+  header: kernels/mulib-web-storagequota.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Checked reservation, release and replacement accounting."
+  dependencies: []
+  status: bounded
+- name: web-opfs
+  header: kernels/mulib-web-opfs.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Lexical component and bounded slash-delimited relative path checks."
+  dependencies: []
+  status: bounded
+- name: web-storageevent
+  header: kernels/mulib-web-storageevent.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Suppress same-document or different-storage-key event targets."
+  dependencies: [web-storagekey]
+  status: bounded
+- name: web-worker
+  header: kernels/mulib-web-worker.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Synchronous host lifecycle with retry and cancellation."
+  dependencies: []
+  status: bounded
+  example: examples/modules/web-worker.c
+- name: web-sharedworker
+  header: kernels/mulib-web-sharedworker.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Match shared worker identity by origin key, URL and name."
+  dependencies: [web-storagekey]
+  status: bounded
+- name: web-serviceworker
+  header: kernels/mulib-web-serviceworker.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Longest scope prefix of a fragment-free serialized URL."
+  dependencies: []
+  status: bounded
+- name: web-workerclient
+  header: kernels/mulib-web-workerclient.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Bounded client lookup and origin filtering."
+  dependencies: []
+  status: bounded
+- name: web-workerglobal
+  header: kernels/mulib-web-workerglobal.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Worker global environment metadata and exposure check."
+  dependencies: []
+  status: bounded
+- name: web-worklet
+  header: kernels/mulib-web-worklet.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Bounded dispatch by unique registered processor name."
+  dependencies: []
+  status: bounded
+- name: web-locks
+  header: kernels/mulib-web-locks.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Bounded exclusive/shared lock compatibility check."
+  dependencies: []
+  status: bounded
+- name: web-taskqueue
+  header: kernels/mulib-web-taskqueue.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Round-robin bounded task-source scheduler."
+  dependencies: []
+  status: bounded
+- name: web-agentcluster
+  header: kernels/mulib-web-agentcluster.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Shared-memory eligibility predicate using cluster IDs and isolation state."
+  dependencies: []
+  status: bounded
+- name: wasm-decode
+  header: kernels/mulib-wasm-decode.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Wasm v1 preamble and checked unsigned LEB128 section envelope."
+  dependencies: []
+  status: bounded
+- name: wasm-validate
+  header: kernels/mulib-wasm-validate.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Wasm v1 MVP section envelope order and uniqueness check."
+  dependencies: [wasm-decode]
+  status: bounded
+- name: wasm-types
+  header: kernels/mulib-wasm-types.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "MVP numeric value-type decoding and size lookup."
+  dependencies: []
+  status: bounded
+- name: wasm-module
+  header: kernels/mulib-wasm-module.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Borrowed binary section directory with MVP envelope validation."
+  dependencies: [wasm-decode, wasm-validate]
+  status: bounded
+- name: wasm-instance
+  header: kernels/mulib-wasm-instance.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Instance record with explicit host allocation and module identity."
+  dependencies: [wasm-module]
+  status: bounded
+- name: wasm-memory
+  header: kernels/mulib-wasm-memory.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Owned linear memory with 64KiB pages, bounded grow and checked load/store."
+  dependencies: []
+  status: bounded
+- name: wasm-table
+  header: kernels/mulib-wasm-table.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Caller-owned reference table get/set with bounds."
+  dependencies: []
+  status: bounded
+- name: wasm-exec
+  header: kernels/mulib-wasm-exec.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "MVP i32 arithmetic helpers with divide-by-zero and overflow traps."
+  dependencies: []
+  status: bounded
+- name: wasm-link
+  header: kernels/mulib-wasm-link.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Exact module/name/kind import resolution over supplied exports."
+  dependencies: []
+  status: bounded
+- name: wasm-jsbridge
+  header: kernels/mulib-wasm-jsbridge.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Number to i32 bit-pattern conversion and i32 return conversion."
+  dependencies: [webidl-convert]
+  status: bounded
+- name: css-values
+  header: kernels/mulib-css-values.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Parse a bounded CSS number and optional ASCII unit suffix."
+  dependencies: [floatparse]
+  status: bounded
+- name: css-units
+  header: kernels/mulib-css-units.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Convert px, in, cm, mm, pt, pc, em, rem, vw, vh and percent to px."
+  dependencies: []
+  status: bounded
+- name: css-functions
+  header: kernels/mulib-css-functions.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Numeric min/max/clamp and checked same-unit arithmetic."
+  dependencies: []
+  status: bounded
+- name: css-customprops
+  header: kernels/mulib-css-customprops.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Lookup of borrowed custom property values by exact case-sensitive name."
+  dependencies: []
+  status: bounded
+- name: css-shorthand
+  header: kernels/mulib-css-shorthand.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Expand one to four CSS box-side values in top/right/bottom/left order."
+  dependencies: []
+  status: bounded
+- name: css-properties
+  header: kernels/mulib-css-properties.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Property metadata lookup for a small common property set."
+  dependencies: []
+  status: bounded
+- name: css-mediaquery
+  header: kernels/mulib-css-mediaquery.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Evaluate individual width/height min/max/exact predicates."
+  dependencies: []
+  status: bounded
+- name: css-containerquery
+  header: kernels/mulib-css-containerquery.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Select nearest eligible size container through ancestor records."
+  dependencies: []
+  status: bounded
+- name: css-supports
+  header: kernels/mulib-css-supports.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Feature query dispatch through explicit declaration parser callback."
+  dependencies: []
+  status: bounded
+- name: cssom
+  header: kernels/mulib-cssom.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Bounded ordered stylesheet rule handle insertion/removal."
+  dependencies: []
+  status: bounded
+- name: cssom-style
+  header: kernels/mulib-cssom-style.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Bounded borrowed declaration list with replace/remove and priority bit."
+  dependencies: []
+  status: bounded
+- name: cssom-typed
+  header: kernels/mulib-cssom-typed.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Typed numeric value with explicit unit and compatible addition."
+  dependencies: []
+  status: bounded
+- name: css-invalidation
+  header: kernels/mulib-css-invalidation.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Deduplicated node dirty-bit queue with bounded capacity."
+  dependencies: []
+  status: bounded
+- name: css-pseudoelement
+  header: kernels/mulib-css-pseudoelement.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Recognize common pseudo-element identifiers."
+  dependencies: []
+  status: bounded
+- name: css-fontface
+  header: kernels/mulib-css-fontface.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Font-face weight-range and family matching."
+  dependencies: []
+  status: bounded
+- name: css-inline
+  header: kernels/mulib-css-inline.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Greedy line wrapping of caller-measured items."
+  dependencies: []
+  status: bounded
+- name: css-block
+  header: kernels/mulib-css-block.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Adjacent two-margin collapse and checked block vertical extent."
+  dependencies: []
+  status: bounded
+- name: css-position
+  header: kernels/mulib-css-position.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Absolute horizontal/vertical position from start or end inset."
+  dependencies: []
+  status: bounded
+- name: css-overflow
+  header: kernels/mulib-css-overflow.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Scroll range and clamped scroll position for one axis."
+  dependencies: []
+  status: bounded
+- name: css-intrinsic
+  header: kernels/mulib-css-intrinsic.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Fit-content size from min-content, max-content and available size."
+  dependencies: []
+  status: bounded
+- name: css-transform
+  header: kernels/mulib-css-transform.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "2D affine composition and point transformation."
+  dependencies: []
+  status: bounded
+- name: css-stacking
+  header: kernels/mulib-css-stacking.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Stable z-index ordering within one caller-defined stacking context."
+  dependencies: []
+  status: bounded
+- name: css-animation
+  header: kernels/mulib-css-animation.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Linear normalized time progress with iteration count."
+  dependencies: []
+  status: bounded
+- name: css-transition
+  header: kernels/mulib-css-transition.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Linear interpolation of finite numeric endpoints."
+  dependencies: []
+  status: bounded
+- name: css-hittest
+  header: kernels/mulib-css-hittest.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Reverse paint-order axis-aligned rectangle hit test."
+  dependencies: []
+  status: bounded
+- name: web-canvas2d
+  header: kernels/mulib-web-canvas2d.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Checked RGBA8 rectangular fill and pixel read on caller-owned canvas."
+  dependencies: []
+  status: bounded
+- name: web-offscreen-canvas
+  header: kernels/mulib-web-offscreen-canvas.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Explicit offscreen canvas ownership token transfer."
+  dependencies: []
+  status: bounded
+- name: web-webgl
+  header: kernels/mulib-web-webgl.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Validate buffer upload span and dispatch to explicit graphics provider."
+  dependencies: []
+  status: bounded
+- name: web-webgpu
+  header: kernels/mulib-web-webgpu.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Validate buffer range and alignment and forward host buffer write."
+  dependencies: []
+  status: bounded
+- name: web-imagebitmap
+  header: kernels/mulib-web-imagebitmap.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Checked RGBA8 image size and bounded pixel copy."
+  dependencies: []
+  status: bounded
+- name: web-audio
+  header: kernels/mulib-web-audio.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "In-place finite PCM gain with optional clipping."
+  dependencies: []
+  status: bounded
+- name: web-mediacap
+  header: kernels/mulib-web-mediacap.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Explicit host media capability query."
+  dependencies: []
+  status: bounded
+- name: web-mediastream
+  header: kernels/mulib-web-mediastream.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Bounded track collection with unique IDs and enabled state."
+  dependencies: []
+  status: bounded
+- name: web-mediaelement
+  header: kernels/mulib-web-mediaelement.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Caller-clocked playback position advance and end detection."
+  dependencies: []
+  status: bounded
+- name: web-mediacodec
+  header: kernels/mulib-web-mediacodec.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Bounded encoded chunk submission to explicit decoder provider."
+  dependencies: []
+  status: bounded
+- name: web-webrtc
+  header: kernels/mulib-web-webrtc.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Offer/answer signaling transition validation (no networking)."
+  dependencies: []
+  status: bounded
+- name: web-geolocation
+  header: kernels/mulib-web-geolocation.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Validate provider-supplied latitude/longitude/accuracy and permission gate."
+  dependencies: []
+  status: bounded
+- name: web-clipboard
+  header: kernels/mulib-web-clipboard.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Permission-gated text write provider dispatch."
+  dependencies: []
+  status: bounded
+- name: web-notification
+  header: kernels/mulib-web-notification.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Permission-gated notification provider dispatch."
+  dependencies: []
+  status: bounded
+- name: web-device
+  header: kernels/mulib-web-device.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Capability-scoped provider invocation for device handle and byte request."
+  dependencies: []
+  status: bounded
+- name: web-input
+  header: kernels/mulib-web-input.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Validate finite pointer coordinates, button and event kind."
+  dependencies: []
+  status: bounded
+- name: web-accessibility
+  header: kernels/mulib-web-accessibility.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Basic accessible-name priority from supplied aria-label, label and text."
+  dependencies: []
+  status: bounded
+- name: browser-context
+  header: kernels/mulib-browser-context.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Bounded context registry with parent validation and child-free removal."
+  dependencies: []
+  status: bounded
+- name: browser-window
+  header: kernels/mulib-browser-window.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Stable WindowProxy identity with swappable current realm/window."
+  dependencies: []
+  status: bounded
+- name: browser-environment
+  header: kernels/mulib-browser-environment.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Environment settings metadata and conservative secure-exposure predicate."
+  dependencies: []
+  status: bounded
+- name: browser-global
+  header: kernels/mulib-browser-global.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Feature-gated global installation through host callback."
+  dependencies: []
+  status: bounded
+- name: browser-scriptload
+  header: kernels/mulib-browser-scriptload.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Recognize classic JavaScript MIME types and module type."
+  dependencies: []
+  status: bounded
+- name: browser-modulemap
+  header: kernels/mulib-browser-modulemap.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Exact URL/type cache with fetching/ready/failed state."
+  dependencies: []
+  status: bounded
+- name: browser-scriptqueue
+  header: kernels/mulib-browser-scriptqueue.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Choose ready async or parser-blocking work, or ordered defer after parse."
+  dependencies: [html-script]
+  status: bounded
+- name: browser-subresource
+  header: kernels/mulib-browser-subresource.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Classify common tag/attribute pairs into resource destinations."
+  dependencies: []
+  status: bounded
+- name: browser-lifecycle
+  header: kernels/mulib-browser-lifecycle.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Monotonic loading/interactive/complete document readiness transition."
+  dependencies: []
+  status: bounded
+- name: browser-history
+  header: kernels/mulib-browser-history.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Bounded session history push and signed traversal."
+  dependencies: []
+  status: bounded
+- name: browser-documentstate
+  header: kernels/mulib-browser-documentstate.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Active/inactive/discarded lifecycle with irreversible discard."
+  dependencies: []
+  status: bounded
+- name: browser-frameclock
+  header: kernels/mulib-browser-frameclock.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Caller-clocked frame tick with nondecreasing timestamp and sequence."
+  dependencies: []
+  status: bounded
+- name: browser-observer
+  header: kernels/mulib-browser-observer.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Threshold crossing detection for intersection-style ratios."
+  dependencies: []
+  status: bounded
+- name: browser-viewport
+  header: kernels/mulib-browser-viewport.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Validated viewport dimensions and bounded scroll offsets."
+  dependencies: [css-overflow]
+  status: bounded
+- name: browser-input
+  header: kernels/mulib-browser-input.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Validated pointer input dispatch to host hit-test and event callback."
+  dependencies: [web-input]
+  status: bounded
+- name: browser-activation
+  header: kernels/mulib-browser-activation.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Transient/sticky activation timestamp, expiry and consumption."
+  dependencies: []
+  status: bounded
+- name: browser-profile
+  header: kernels/mulib-browser-profile.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Explicit profile ID, private mode and persistence policy."
+  dependencies: []
+  status: bounded
+- name: browser-download
+  header: kernels/mulib-browser-download.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Bounded byte progress and terminal finish/cancel state."
+  dependencies: []
+  status: bounded
+- name: browser-protocolhandler
+  header: kernels/mulib-browser-protocolhandler.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Scheme validation and host callback dispatch by exact ASCII case-insensitive scheme."
+  dependencies: []
+  status: bounded
+- name: browser-process
+  header: kernels/mulib-browser-process.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Explicit process spawn/stop provider with lifecycle and capability token."
+  dependencies: []
+  status: bounded
+- name: browser-broker
+  header: kernels/mulib-browser-broker.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Explicit capability mask gate and bounded provider request dispatch."
+  dependencies: []
+  status: bounded
+- name: browser-nodeid
+  header: kernels/mulib-browser-nodeid.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Monotonic nonzero node IDs with overflow prevention."
+  dependencies: []
+  status: bounded
+- name: browser-journal
+  header: kernels/mulib-browser-journal.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Owned bounded event journal with monotonic sequences and copied payloads."
+  dependencies: []
+  status: bounded
+- name: browser-stylestream
+  header: kernels/mulib-browser-stylestream.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Computed style property payload publication with owned bytes and fixed staging channel."
+  dependencies: [browser-journal]
+  status: bounded
+- name: browser-eventstream
+  header: kernels/mulib-browser-eventstream.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Dispatched event payload publication with owned bytes and fixed staging channel."
+  dependencies: [browser-journal]
+  status: bounded
+- name: browser-paintstream
+  header: kernels/mulib-browser-paintstream.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Backend-neutral paint command payload publication with owned bytes and fixed staging channel."
+  dependencies: [browser-journal]
+  status: bounded
+- name: browser-accessibilitystream
+  header: kernels/mulib-browser-accessibilitystream.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Accessibility node update payload publication with owned bytes and fixed staging channel."
+  dependencies: [browser-journal]
+  status: bounded
+- name: browser-resourcestream
+  header: kernels/mulib-browser-resourcestream.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Resource lifecycle payload publication with owned bytes and fixed staging channel."
+  dependencies: [browser-journal]
+  status: bounded
+- name: browser-storagestream
+  header: kernels/mulib-browser-storagestream.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Storage mutation payload publication with owned bytes and fixed staging channel."
+  dependencies: [browser-journal]
+  status: bounded
+- name: browser-geometryquery
+  header: kernels/mulib-browser-geometryquery.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Explicit synchronous geometry provider with finite rectangle validation."
+  dependencies: []
+  status: bounded
+- name: browser-diff
+  header: kernels/mulib-browser-diff.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Emit changed, added and removed stable-ID/version records between snapshots."
+  dependencies: []
+  status: bounded
+- name: browser-checkpoint
+  header: kernels/mulib-browser-checkpoint.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Capture journal sequence, document and frame identifiers."
+  dependencies: [browser-journal]
+  status: bounded
+- name: browser-replay
+  header: kernels/mulib-browser-replay.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Ordered replay with optional contiguous-history validation."
+  dependencies: [browser-journal]
+  status: bounded
+- name: browser-subscription
+  header: kernels/mulib-browser-subscription.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Channel-filtered journal replay with persistent sequence cursor."
+  dependencies: [browser-journal]
+  status: bounded
+- name: browser-wire
+  header: kernels/mulib-browser-wire.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Versioned little-endian event envelope with checked payload length, encode and decode."
+  dependencies: []
+  status: bounded
+- name: browser-renderer
+  header: kernels/mulib-browser-renderer.h
+  manual: manual/browser-kernel-additions.md
+  profile: engineering
+  implementation: static-inline
+  purpose: "Capability negotiation and versioned event provider attachment with reentry guard."
+  dependencies: [browser-wire]
+  status: bounded
 project_files:
 - file: tests/harness-kernels/implementation.c
   purpose: Shared C11 implementation and dependency closure for the harness-kernel fixtures.
@@ -21002,3 +22796,37 @@ project_files:
   purpose: "Focused regression suite for test_evtsched."
 - file: tests/test_kronvm.c
   purpose: "Focused regression suite for test_kronvm."
+- file: examples/modules/html-native-dom-profile.c
+  purpose: "Standalone checked usage example for html-native-dom-profile."
+- file: examples/modules/web-textcodec.c
+  purpose: "Standalone checked usage example for web-textcodec."
+- file: examples/modules/web-worker.c
+  purpose: "Standalone checked usage example for web-worker."
+- file: tests/test_browser_network.c
+  purpose: "Focused regression suite for test_browser_network."
+- file: tests/test_browser_security.c
+  purpose: "Focused regression suite for test_browser_security."
+- file: tests/test_browser_storage_offline.c
+  purpose: "Focused regression suite for test_browser_storage_offline."
+- file: tests/test_html_native_dom.c
+  purpose: "Focused regression suite for test_html_native_dom."
+- file: tests/test_html_tree_recovery.c
+  purpose: "Focused regression suite for test_html_tree_recovery."
+- file: tests/test_web_optional_providers.c
+  purpose: "Focused regression suite for test_web_optional_providers."
+- file: tests/test_web_textcodec.c
+  purpose: "Focused regression suite for test_web_textcodec."
+- file: tests/test_web_workers.c
+  purpose: "Focused regression suite for test_web_workers."
+- file: tests/test-browser-engine-timed-traversal.c
+  purpose: "Focused regression suite for test-browser-engine-timed-traversal."
+- file: tests/test-browser-eventloop-callback-free.c
+  purpose: "Focused regression suite for test-browser-eventloop-callback-free."
+- file: tests/test-browser-eventloop-microjs.c
+  purpose: "Focused regression suite for test-browser-eventloop-microjs."
+- file: tests/test-browser-renderer-diff.c
+  purpose: "Focused regression suite for test-browser-renderer-diff."
+- file: tests/test-browser-renderer-resync.c
+  purpose: "Focused regression suite for test-browser-renderer-resync."
+- file: manual/browser-kernel-additions.md
+  purpose: Shared bounded staging inventory for the 224 browser kernel additions.
