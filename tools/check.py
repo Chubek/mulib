@@ -440,10 +440,8 @@ def main():
             ('composition examples', sorted((root / 'examples').glob('*.c'))),
             # SSH fixtures use separately compiled kernels and optional libcrypto.
             # Run them with make check-ssh or opt in to the CMake SSH profile.
-            # The historical PrettyPrint bridge fixture requires removed On1x sources.
             ('focused tests', sorted(p for p in (root / 'tests').glob('test_*.c')
-                                     if not p.name.startswith('test_ssh_')
-                                     and p.name != 'test_prettybridge.c')
+                                     if not p.name.startswith('test_ssh_'))
              + sorted((root / 'tests').glob('test-*.c'))),
         ]:
             passed = check_many([

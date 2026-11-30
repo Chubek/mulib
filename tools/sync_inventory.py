@@ -11,11 +11,9 @@ certification of a named format or standard.
 Run after adding modules, then run tools/stratify.py and tools/check.py.
 """
 import argparse
-import importlib.util
 import json
 from pathlib import Path
 import re
-import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 DEPENDENCY_FIELD = re.compile(r'^  dependencies:[^\n]*(?:\n(?: {2}| {4})- [^\n]*)*', re.M)
@@ -99,7 +97,7 @@ def merge_additions(root, manifest):
     return manifest.replace('project_files:', ''.join(blocks) + 'project_files:', 1), paths
 
 
-def sync(root, *, fixtures=True, kernelbind=None):
+def sync(root, *, fixtures=True):
     manifest_path = root / 'MANIFEST.yaml'
     if manifest_path.is_symlink():
         raise ValueError('symlinked MANIFEST.yaml')
@@ -204,6 +202,17 @@ def sync(root, *, fixtures=True, kernelbind=None):
             manifest += f'- file: {relative}\n  purpose: {json.dumps(purpose)}\n'
     if len(set(switches)) != len(switches):
         raise ValueError('implementation switch shared by multiple headers')
+    if not fixtures:
+        for block in re.findall(r'^- name: .*?(?=^- name: |^project_files:|\Z)',
+                                manifest, re.M | re.S):
+            if re.search(r'^  status: reserved$', block, re.M):
+                continue
+            manual = re.search(r'^  manual: (.+)$', block, re.M)
+            if manual is None:
+                raise ValueError('missing module manual')
+            path = root / manual[1]
+            if not path.is_file() or not path.resolve().is_relative_to(root.resolve()):
+                raise ValueError('missing or escaping module manual: ' + manual[1])
     outputs = [(manifest_path, manifest)]
     if fixtures:
         # Engineering and internal-linkage headers receive generated TU checks.
@@ -229,10 +238,6 @@ def sync(root, *, fixtures=True, kernelbind=None):
             declaration = declaration[:anchor.start()] + includes + declaration[anchor.start():]
         outputs.extend(((implementation_path, implementation),
                         (declaration_path, declaration)))
-    # Validate the prospective MANIFEST and catalog before publishing either.
-    if kernelbind is not None:
-        catalog = kernelbind.generate(root, raw_manifest=manifest.encode('utf-8'))
-        kernelbind.update(root / kernelbind.CATALOG, catalog, check=False)
     for path, content in outputs:
         if path.read_text() != content:
             path.write_text(content)
@@ -245,15 +250,10 @@ def main():
     parser.add_argument('--root', type=Path, default=ROOT,
                         help="MuLIB checkout to read and update (default: script's checkout)")
     parser.add_argument('--metadata-only', action='store_true',
-                        help='synchronize MANIFEST.yaml and KernelBind discovery without reading or editing C test fixtures')
+                        help='synchronize MANIFEST.yaml without reading or editing C test fixtures')
     args = parser.parse_args()
-    # Use the generator shipped with this tool, not executable code in --root.
-    spec = importlib.util.spec_from_file_location('extend_kernelbind', ROOT / 'tools/extend-kernelbind.py')
-    kernelbind = importlib.util.module_from_spec(spec)
-    sys.dont_write_bytecode = True
     try:
-        spec.loader.exec_module(kernelbind)
-        sync(args.root.resolve(), fixtures=not args.metadata_only, kernelbind=kernelbind)
+        sync(args.root.resolve(), fixtures=not args.metadata_only)
     except (OSError, RuntimeError, ValueError) as error:
         parser.exit(1, f'sync_inventory: {error}\n')
 

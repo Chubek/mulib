@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <inttypes.h>
-#include "mulib-pretty-standalone.inc"
+#include "data/mulib-pretty-standalone.inc"
 static void usage(const char *program){
  fprintf(stderr,"usage: %s [--width N] [--ribbon N] [--algorithm greedy|fits|search]\n"
          "       [--paragraph greedy|ragged|knuth-plass] [--target plain|html|latex|troff]\n"

@@ -11,7 +11,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
 HEADERS = ':(top,glob)kernels/mulib-*.h'
-OUTPUTS = ('MANIFEST.yaml', 'on1x/contracts-exotract/kernel-auto.json')
+OUTPUTS = ('MANIFEST.yaml',)
 FRAGMENTS = ('MANIFEST.yaml.additions', 'MANIFESTS.yaml.additions')
 GENERATOR = 'tools/sync_inventory.py'
 REGULAR_MODES = {b'100644', b'100755'}
