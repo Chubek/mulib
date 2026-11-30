@@ -17884,14 +17884,8 @@ project_files:
   purpose: "Contract digests, exact dated quote arithmetic, comparables and curve oracles."
 - file: tests/finpred-tests/test_staymatch_oracle.c
   purpose: "Independent exhaustive room-occupancy and deterministic top-K search oracle."
-- file: tests/finpred-tests/test_discovery.py
-  purpose: "Real FinPRED CDecl extraction and fail-closed KernelBind admission checks."
 - file: tests/finpred-tests/support/mulib-money.h
   purpose: "Noncanonical Money fallback for isolated test smoke only; never installed."
-- file: tools/extend-kernelbind.py
-  purpose: "Update On1x's discovery-only KernelBind coverage from the kernel manifest."
-- file: tests/test_extend_kernelbind.py
-  purpose: "KernelBind generator freshness, additions, malformed manifest and idempotence checks."
 - file: artifactory/term/termscript-profile.md
   purpose: "In-tree terminal capability source profile and xterm mode definitions."
 - file: examples/imtui/headless.c
@@ -17918,7 +17912,7 @@ project_files:
   purpose: "Termscript interpreter and CAPASM compiler command-line runner."
 - file: library/termscript/capasm-tools.h
   purpose: "Explicit POSIX tool selection and bounded argv-based CAPASM stage runner."
-- file: kernels/detail/mulib-termscript-capsule.inc
+- file: kernels/data/mulib-termscript-capsule.inc
   purpose: "Versioned, checked Termscript capsule representation shared by lowering and runtime."
 - file: library/xmacir-trs/README.md
   purpose: "Trusted m4 XMacIR rewrite selection and supported transformations."
@@ -18062,7 +18056,7 @@ project_files:
   purpose: Bounded WebSocket and gRPC codec round-trip fuzz target.
 - file: kernels/mune-opencode-client.h
   purpose: OpenCode V2 single-header implementation and alternate include entry.
-- file: kernels/detail/mulib-opencode-operations.inc
+- file: kernels/data/mulib-opencode-operations.inc
   purpose: OpenCode V2 operation metadata generated from the pinned standard.
 - file: tests/fixtures/opencode-client-setup.h
   purpose: Standalone implementation recipe for OpenCode, Mune and MuW3 tests.
@@ -18122,7 +18116,7 @@ project_files:
   purpose: Expected result for the shared MuLL OpenAI binding fixture.
 - file: tools/generate_openai.py
   purpose: Reproducible standard-library-only OpenAI catalog generator and freshness check.
-- file: kernels/detail/mulib-openai-operations.inc
+- file: kernels/data/mulib-openai-operations.inc
   purpose: Generated OpenAI REST operation metadata with source specification digest.
 - file: tests/fixtures/openai-setup.h
   purpose: Explicit implementation dependency closure for OpenAI tests.
@@ -18266,7 +18260,7 @@ project_files:
   purpose: MuW3 topic namespace and bounded broker resource profile.
 - file: library/microchan/README.md
   purpose: MicroChan daemon invocation and profile guide.
-- file: kernels/detail/mulib-lmuw3.inc
+- file: kernels/data/mulib-lmuw3.inc
   purpose: Generated embedded lmuw3 Lua source.
 - file: tools/embed_lmuw3.py
   purpose: Generate and verify embedded Weblet library source.
@@ -18404,7 +18398,7 @@ project_files:
   purpose: Native pricing/statistics/SAT calls exercised through both MuLL hosts.
 - file: armory/tests/mull/mulib/pricing.expected
   purpose: Expected output of the MuLL pricing integration fixture.
-- file: kernels/mulib-docstring-data.inc
+- file: kernels/data/mulib-docstring-data.inc
   purpose: Embedded default ldocstr constructors, filters and Lua stylesheet helpers.
 - file: tools/embed_ldocstr.py
   purpose: Reproducible embedding and freshness verification for ldocstr Lua modules.
@@ -19320,7 +19314,7 @@ project_files:
   purpose: Dependency-free provenance and inventory verification for generated architecture metadata.
 - file: tools/dsymspec_generate.py
   purpose: Developer-only schema-validated conversion of supplied YAML to embedded architecture metadata.
-- file: kernels/mulib-dsymspec-data.inc
+- file: kernels/data/mulib-dsymspec-data.inc
   purpose: Generated architecture metadata snapshot with source and schema hashes.
 - file: manual/modules.md
   purpose: Module index, dependency ownership, scope, and composition guide.
@@ -20256,7 +20250,7 @@ project_files:
   purpose: "Focused regression suite for test_units."
 - file: tools/embed_units.py
   purpose: Deterministic embedding and freshness checking of processor ArchML profiles.
-- file: kernels/mulib-unit-data.inc
+- file: kernels/data/mulib-unit-data.inc
   purpose: Generated processor profiles shared by the MPU, MCU and GPU contracts.
 - file: examples/modules/dom.c
   purpose: "Standalone checked usage example for dom."
@@ -20328,11 +20322,11 @@ project_files:
   purpose: Deterministic lcharts and lpaleo embedding and freshness checks.
 - file: tools/check_notation.py
   purpose: Independent CSV, XML, SVG/font and optional LaTeX consumer interoperability checks.
-- file: kernels/mulib-mune-markup.inc
+- file: kernels/data/mulib-mune-markup.inc
   purpose: Private bounded JSON/Mune/SVG bridge shared by charts and paleography.
-- file: kernels/mulib-chart-data.inc
+- file: kernels/data/mulib-chart-data.inc
   purpose: Generated lcharts source; no runtime filesystem dependency.
-- file: kernels/mulib-paleography-data.inc
+- file: kernels/data/mulib-paleography-data.inc
   purpose: Generated lpaleo source; no runtime filesystem dependency.
 - file: library/lcharts/lcharts.lua
   purpose: Automatically loaded chart registry, SVG constructors and pie/donut/bar/line/scatter plugins.
@@ -22432,13 +22426,11 @@ project_files:
   purpose: CLI, planned On1x builds and typed raw contract verification.
 - file: tools/ppfmt.c
   purpose: CLI for the portable PrettyDoc interchange format.
-- file: tests/test_prettybridge.c
-  purpose: "Focused regression suite for test_prettybridge."
 - file: tests/test_prettydoc.c
   purpose: "Focused regression suite for test_prettydoc."
 - file: tests/generate_pretty_width.py
   purpose: Regenerate and check the Unicode scalar width table embedded in PrettyDoc.
-- file: kernels/mulib-pretty-standalone.inc
+- file: kernels/data/mulib-pretty-standalone.inc
   purpose: Single-translation-unit PrettyPrint switches for standalone examples and tests.
 - file: examples/ppgc.py
   purpose: Compile a language-neutral PrettyPrint formatter spec to standalone Python source.
