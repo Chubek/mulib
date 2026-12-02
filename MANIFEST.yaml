@@ -7,8 +7,8 @@ inspiration:
 - ctl (user-supplied)
 - klib (user-supplied)
 license: MIT
-module_count: 2301
-implemented_module_count: 1557
+module_count: 2309
+implemented_module_count: 1565
 bounded_module_count: 744
 modules:
 - name: scrape-documentir
@@ -18009,6 +18009,62 @@ modules:
   purpose: "Capability negotiation and versioned event provider attachment with reentry guard."
   dependencies: [browser-wire]
   status: bounded
+- name: typeinfer-bidirectional
+  header: kernels/mulib-typeinfer-bidirectional.h
+  manual: manual/mulib-typeinfer-bidirectional.md
+  macro: MULIB_IMPL_TYPEINFER_BIDIRECTIONAL
+  purpose: "Bounded bidirectional typing for monomorphic expressions."
+  dependencies: [typeinfer-core]
+  status: implemented
+- name: typeinfer-core
+  header: kernels/mulib-typeinfer-core.h
+  manual: manual/mulib-typeinfer-core.md
+  macro: MULIB_IMPL_TYPEINFER_CORE
+  purpose: "Shared structural types, lexical bindings, and expression nodes for type inference."
+  dependencies: []
+  status: implemented
+- name: typeinfer-flow
+  header: kernels/mulib-typeinfer-flow.h
+  manual: manual/mulib-typeinfer-flow.md
+  macro: MULIB_IMPL_TYPEINFER_FLOW
+  purpose: "Bounded forward type-tag analysis of a control-flow graph."
+  dependencies: [typeinfer-core]
+  status: implemented
+- name: typeinfer-hm
+  header: kernels/mulib-typeinfer-hm.h
+  manual: manual/mulib-typeinfer-hm.md
+  macro: MULIB_IMPL_TYPEINFER_HM
+  purpose: "Bounded rank-1 Hindley\u2013Milner inference for closed expressions."
+  dependencies: [typeinfer-core]
+  status: implemented
+- name: typeinfer-inhabit
+  header: kernels/mulib-typeinfer-inhabit.h
+  manual: manual/mulib-typeinfer-inhabit.md
+  macro: MULIB_IMPL_TYPEINFER_INHABIT
+  purpose: "Bounded type-directed term synthesis for simply typed lambda calculus."
+  dependencies: [typeinfer-core]
+  status: implemented
+- name: typeinfer-subtype
+  header: kernels/mulib-typeinfer-subtype.h
+  manual: manual/mulib-typeinfer-subtype.md
+  macro: MULIB_IMPL_TYPEINFER_SUBTYPE
+  purpose: "Bounded structural subtyping and lattice bounds over the shared type arena."
+  dependencies: [typeinfer-core]
+  status: implemented
+- name: typeinfer-unify
+  header: kernels/mulib-typeinfer-unify.h
+  manual: manual/mulib-typeinfer-unify.md
+  macro: MULIB_IMPL_TYPEINFER_UNIFY
+  purpose: "First-order equality solving for interned MuLIB type DAGs."
+  dependencies: [typeinfer-core]
+  status: implemented
+- name: typeinfer
+  header: kernels/mulib-typeinfer.h
+  manual: manual/mulib-typeinfer.md
+  macro: MULIB_IMPL_TYPEINFER
+  purpose: "Umbrella for type inference, analysis, and type-directed synthesis."
+  dependencies: [typeinfer-bidirectional, typeinfer-core, typeinfer-flow, typeinfer-hm, typeinfer-inhabit, typeinfer-subtype, typeinfer-unify]
+  status: implemented
 project_files:
 - file: tests/harness-kernels/implementation.c
   purpose: Shared C11 implementation and dependency closure for the harness-kernel fixtures.
@@ -22984,3 +23040,35 @@ project_files:
   purpose: "Focused regression suite for test-browser-renderer-resync."
 - file: manual/browser-kernel-additions.md
   purpose: Shared bounded staging inventory for the 224 browser kernel additions.
+- file: examples/modules/typeinfer-bidirectional.c
+  purpose: "Standalone checked usage example for typeinfer-bidirectional."
+- file: examples/modules/typeinfer-core.c
+  purpose: "Standalone checked usage example for typeinfer-core."
+- file: examples/modules/typeinfer-flow.c
+  purpose: "Standalone checked usage example for typeinfer-flow."
+- file: examples/modules/typeinfer-hm.c
+  purpose: "Standalone checked usage example for typeinfer-hm."
+- file: examples/modules/typeinfer-inhabit.c
+  purpose: "Standalone checked usage example for typeinfer-inhabit."
+- file: examples/modules/typeinfer-subtype.c
+  purpose: "Standalone checked usage example for typeinfer-subtype."
+- file: examples/modules/typeinfer-unify.c
+  purpose: "Standalone checked usage example for typeinfer-unify."
+- file: examples/modules/typeinfer.c
+  purpose: "Standalone checked usage example for typeinfer."
+- file: tests/test_typeinfer.c
+  purpose: "Focused regression suite for test_typeinfer."
+- file: tests/test_typeinfer_bidirectional.c
+  purpose: "Focused regression suite for test_typeinfer_bidirectional."
+- file: tests/test_typeinfer_core.c
+  purpose: "Focused regression suite for test_typeinfer_core."
+- file: tests/test_typeinfer_flow.c
+  purpose: "Focused regression suite for test_typeinfer_flow."
+- file: tests/test_typeinfer_hm.c
+  purpose: "Focused regression suite for test_typeinfer_hm."
+- file: tests/test_typeinfer_inhabit.c
+  purpose: "Focused regression suite for test_typeinfer_inhabit."
+- file: tests/test_typeinfer_subtype.c
+  purpose: "Focused regression suite for test_typeinfer_subtype."
+- file: tests/test_typeinfer_unify.c
+  purpose: "Focused regression suite for test_typeinfer_unify."

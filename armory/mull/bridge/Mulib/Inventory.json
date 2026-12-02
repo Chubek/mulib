@@ -1993,6 +1993,14 @@
     "mulib-typecore.h",
     "mulib-typefuzz.h",
     "mulib-typeincremental.h",
+    "mulib-typeinfer-bidirectional.h",
+    "mulib-typeinfer-core.h",
+    "mulib-typeinfer-flow.h",
+    "mulib-typeinfer-hm.h",
+    "mulib-typeinfer-inhabit.h",
+    "mulib-typeinfer-subtype.h",
+    "mulib-typeinfer-unify.h",
+    "mulib-typeinfer.h",
     "mulib-typeinspect.h",
     "mulib-typeparallel.h",
     "mulib-typeplugin.h",
@@ -2303,9 +2311,9 @@
     "mulib-zstd.h",
     "mune-opencode-client.h"
   ],
-  "libraries": 2302,
+  "libraries": 2310,
   "functions": 5373,
-  "declared_functions": 8176,
+  "declared_functions": 8190,
   "types": 8927,
   "constants": 2802,
   "preprocessor_only": [
@@ -2325,7 +2333,7 @@
     "MULIB_XATOMIC_DECLARE_",
     "MULIB_XATOMIC_INIT"
   ],
-  "fingerprint": "2e8fe9019dc34accd3f6209d0f663d6d91bef3166ed7000592d7785459d83250",
+  "fingerprint": "3c7dba11ef814e77966e90d76b7f24ad2e9c3ac8b2318be3a3d4669313dc84b9",
   "legacy_policy": "5578c74ed2bf38f77c407c314604470e4f9428d1a40a4022a2821f3421d36902",
   "modules": {
     "2dgeom": {
@@ -29003,6 +29011,76 @@
         "mulib_typeincremental_reset"
       ]
     },
+    "typeinfer": {
+      "header": "mulib-typeinfer.h",
+      "profile": "discovery-only",
+      "functions": [],
+      "declarations": [
+        "mulib_typeinfer_status_string"
+      ]
+    },
+    "typeinfer-bidirectional": {
+      "header": "mulib-typeinfer-bidirectional.h",
+      "profile": "discovery-only",
+      "functions": [],
+      "declarations": [
+        "mulib_typeinfer_bidirectional_check",
+        "mulib_typeinfer_bidirectional_synth"
+      ]
+    },
+    "typeinfer-core": {
+      "header": "mulib-typeinfer-core.h",
+      "profile": "discovery-only",
+      "functions": [],
+      "declarations": [
+        "mulib_typeinfer_expr_get",
+        "mulib_typeinfer_type_get",
+        "mulib_typeinfer_type_make",
+        "mulib_typeinfer_types_free"
+      ]
+    },
+    "typeinfer-flow": {
+      "header": "mulib-typeinfer-flow.h",
+      "profile": "discovery-only",
+      "functions": [],
+      "declarations": [
+        "mulib_typeinfer_flow_analyze"
+      ]
+    },
+    "typeinfer-hm": {
+      "header": "mulib-typeinfer-hm.h",
+      "profile": "discovery-only",
+      "functions": [],
+      "declarations": [
+        "mulib_typeinfer_hm_infer"
+      ]
+    },
+    "typeinfer-inhabit": {
+      "header": "mulib-typeinfer-inhabit.h",
+      "profile": "discovery-only",
+      "functions": [],
+      "declarations": [
+        "mulib_typeinfer_inhabit"
+      ]
+    },
+    "typeinfer-subtype": {
+      "header": "mulib-typeinfer-subtype.h",
+      "profile": "discovery-only",
+      "functions": [],
+      "declarations": [
+        "mulib_typeinfer_is_subtype",
+        "mulib_typeinfer_join",
+        "mulib_typeinfer_meet"
+      ]
+    },
+    "typeinfer-unify": {
+      "header": "mulib-typeinfer-unify.h",
+      "profile": "discovery-only",
+      "functions": [],
+      "declarations": [
+        "mulib_typeinfer_solve"
+      ]
+    },
     "typeinspect": {
       "header": "mulib-typeinspect.h",
       "profile": "legacy-raw",
@@ -33167,7 +33245,7 @@
     }
   },
   "artifacts": {
-    "Generated.inc": "4bc9ad252b2008f0a3f03c9498035db397c7fd248345f7054ecc083c33dca0ad",
+    "Generated.inc": "5e238c291dbb26e9231257228f9db32aaeadc2dd4a98369815800386dc0f95ba",
     "Implementation.c": "e8d42736b8b9c6ec9823eef57b1a916f5107ecfb13ff7a33e58863d1ab0425a7"
   }
 }

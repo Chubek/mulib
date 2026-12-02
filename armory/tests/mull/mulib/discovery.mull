@@ -1,6 +1,7 @@
 mulib P <- G:MulibWrap("Parsec");
 mulib M <- G:MulibWrap("mulib-media-frame.h");
 mulib N <- G:MulibWrap("num-newton");
+mulib T <- G:MulibWrap("typeinfer");
 G:Assert(P:BindingProfile == "legacy-raw");
 G:Assert(P:Byte(65):kind == P:MULIB_PARSEC_BYTE);
 G:Assert(M:BindingProfile == "discovery-only");
@@ -9,3 +10,6 @@ G:Assert(M:Header == "mulib-media-frame.h");
 G:Assert(G:Len(M:Symbols) == 0);
 G:Assert(N:BindingProfile == "discovery-only");
 G:Assert(G:Len(N:Symbols) == 0);
+G:Assert(T:BindingProfile == "discovery-only");
+G:Assert(T:Header == "mulib-typeinfer.h");
+G:Assert(G:Len(T:Symbols) == 0);
