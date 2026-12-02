@@ -127,3 +127,44 @@ python3 catalog.py /path/to/sources --check
 
 Omit `--check` to regenerate only the machine sections. The scripts use the
 Python standard library. Regeneration also requires Git.
+
+## Loading from D and C++
+
+```d
+import Armory;
+auto db = ISA.load("amd64");
+auto add = db.operations[ISA.selectOperation(db, "add", "l")];
+```
+
+```cpp
+#include "Armory.hpp"
+auto db = armory::isa::load("amd64");
+auto& add = db.operations[armory::isa::selectOperation(db, "add", "l")];
+```
+
+Pass a directory as the second argument or set `ARMORY_ISA_DIR`.
+These overrides are authoritative, with the argument taking priority.
+Otherwise lookup tries `instr` beside the compiled source/header, then
+`armory/instr` and `instr` relative to the working directory.
+A relative C++ `__FILE__` depends on the runtime working directory.
+Use `loadFile(path)` for an exact filename. Ship the files with the program.
+Load only trusted catalogs. These readers expect the line format generated
+here and perform structural checks, without validating instruction legality.
+C++ accepts the JSON subset used by these catalogs.
+
+Register aliases and slices resolve to bank, root, index, bit offset and
+width. Flags use qualified names such as `NZCV.Z`. Profile values are strings.
+The operation selector implements table priority only. Apply backend-specific
+lowering and the operation's setup before printing. For each part emit its
+literal, then expand its role with the requested view if the role is nonempty.
+Newlines and tabs are decoded. Machine records retain nested source fields
+as D JSONValue or C++ Json (fields, elements, scalar and kind).
+The lowercase first token of inst indexes byMnemonic. Imports remain in
+machines. Indices preserve source order. Keep the arrays in that order.
+
+From armory, run the loader tests with the following commands.
+
+```sh
+g++ -std=c++20 tests/test_isa.cpp -o isa-test && ./isa-test
+dmd -i -main -unittest tests/test_isa.d -of=disa-test && ./disa-test
+```

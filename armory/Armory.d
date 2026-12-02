@@ -5164,3 +5164,233 @@ final class Session(Language)
     }
 }
 alias ReplSession = Session;
+
+// ISA catalogs (armory/instr)
+struct ISA
+{
+    import std.json : Json = JSONValue, decode = parseJSON, JSONType;
+    import std.string : strip, indexOf, split, splitLines;
+    import std.ascii : toLower;
+    import std.exception : enforce;
+    private static void require(bool ok, string message) { enforce(ok, message); }
+    private static uint number(string s) { return to!uint(s); }
+    private static string trim(string s) { return strip(s); }
+    private static string take(ref string s, string delimiter) {
+        auto i = indexOf(s, delimiter);
+        require(i >= 0, "expected " ~ delimiter);
+        auto first = s[0 .. i];
+        s = s[i + delimiter.length .. $];
+        return first;
+    }
+    private static bool has(string s, string token) { return indexOf(s, token) >= 0; }
+    private static bool starts(string s, string token) { return indexOf(s, token) == 0; }
+    private static string unend(string s, char end) {
+        require(s.length > 0 && s[$-1] == end, "missing terminator");
+        return trim(s[0 .. $-1]);
+    }
+    private static string[] items(string s) {
+        string[] result;
+        foreach (part; split(s, ",")) if (trim(part).length) result ~= trim(part);
+        return result;
+    }
+    private static string field(Json v, string k) {
+        return k in v.object ? v[k].str : "";
+    }
+    private static string lowerName(string s) {
+        auto chars = s.dup;
+        foreach(ref c; chars) c = cast(char)toLower(c);
+        return chars.idup;
+    }
+    static struct Register {
+        string bank, root;
+        uint bits, index, offset;
+    }
+    static struct Operand {
+        string role, kind;
+        string[] banks;
+    }
+    static struct Part {
+        string literal, role, view;
+    }
+    static struct Operation {
+        string name, category, selector, setup, syntax;
+        Operand[] operands;
+        Part[] parts;
+    }
+    static struct Catalog {
+        string arch, path;
+        string[string] profile;
+        Register[string] registers;
+        uint[string] flags;
+        Operation[] operations;
+        Json[] machines;
+        size_t[][string] byOperation, byMnemonic;
+    }
+
+    private static Register parseRegister(ref string s, string bank) {
+        auto name = take(s,"(");
+        auto bits = number(take(s,")="));
+        require(bits>0,"zero-width register");
+        return Register(bank, name, bits, number(s), 0);
+    }
+
+    private static void finishOp(ref Catalog db, ref Operation op) {
+        require(op.selector!="" && op.syntax!="" && op.category!="","incomplete operation");
+        require(op.setup=="" || op.setup=="ordered" || op.setup=="commutative","unknown setup");
+        string rest = op.syntax;
+        while (has(rest,"{")) {
+            auto literal = take(rest,"{");
+            require(!has(literal,"}"),"unexpected brace");
+            auto role = take(rest,"}");
+            string view;
+            if (has(role,":")) {
+                auto key = take(role,":");
+                view = role;
+                role = key;
+                require(view=="i8" || view=="i16" || view=="i32" || view=="i64" ||
+                        view=="f32" || view=="f64" || view=="mem","unknown view");
+            }
+            bool found = (role=="suffix" || role=="scratch") && view=="";
+            foreach (arg; op.operands)
+                if (arg.role==role && ((arg.kind=="mem")==(view=="mem"))) found=true;
+            require(found,"invalid template operand");
+            op.parts ~= Part(literal,role,view);
+        }
+        require(!has(rest,"}"),"unexpected brace");
+        op.parts ~= Part(rest,"","");
+        db.byOperation[op.name] ~= db.operations.length;
+        db.operations ~= op;
+    }
+
+    private static void parseLine(ref Catalog db, ref string section, ref string bank, ref Operation op, string s) {
+        s=trim(s);
+        if (s=="" || starts(s,"//")) return;
+        if (section!="") {
+            if (s=="}") {
+                if (section=="op") finishOp(db,op);
+                section="";
+                return;
+            }
+            if (section=="regclass") {
+                s=unend(s,',');
+                auto reg=parseRegister(s,bank);
+                db.registers[reg.root]=reg;
+                return;
+            }
+            auto key=trim(take(s,"="));
+            s=unend(s,';');
+            if (starts(s,"\"")) s=decode(s).str;
+            if (section=="arch") db.profile[key]=s;
+            else if (key=="class") op.category=s;
+            else if (key=="qbe_match") op.selector=s;
+            else if (key=="syntax") op.syntax=s;
+            else if (key=="two_address") op.setup=s;
+            else if (key=="operands") {
+                foreach (arg; items(s)) {
+                    Operand operand;
+                    operand.role=trim(take(arg,":"));
+                    operand.kind=trim(take(arg,"("));
+                    require(operand.kind=="reg" || operand.kind=="mem","unknown operand kind");
+                    arg=unend(arg,')');
+                    while(has(arg,"|")) operand.banks ~= take(arg,"|");
+                    operand.banks ~= arg;
+                    op.operands ~= operand;
+                }
+            } else require(false,"unknown operation attribute");
+            return;
+        }
+        auto tag=take(s," ");
+        s=trim(s);
+        if (tag=="arch" || tag=="regclass" || tag=="op") {
+            auto name=unend(s,'{');
+            section=tag;
+            if (tag=="arch") {
+                require(db.arch=="","duplicate architecture");
+                db.arch=name;
+            } else if (tag=="regclass") bank=name;
+            else { op=Operation(); op.name=name; }
+        } else if (tag=="machine") {
+            auto row=decode(s);
+            auto form=field(row,"inst");
+            if (form!="") {
+                auto mnemonic=lowerName(has(form," ") ? take(form," ") : form);
+                db.byMnemonic[mnemonic] ~= db.machines.length;
+            } else require(field(row,"imports")!="","missing instruction");
+            db.machines ~= row;
+        } else if (tag=="flags") {
+            auto group=trim(take(s,"{"));
+            foreach (entry; items(unend(s,'}'))) {
+                auto key=take(entry,"=");
+                db.flags[group~"."~key]=number(entry);
+            }
+        } else if (tag=="special") {
+            s=unend(s,';');
+            auto reg=parseRegister(s,"special");
+            db.registers[reg.root]=reg;
+        } else if (tag=="alias" || tag=="view") {
+            auto name=trim(take(s,"="));
+            s=unend(s,';');
+            auto parent=tag=="view" ? take(s,"[") : s;
+            require((parent in db.registers) !is null,"unknown parent register");
+            auto reg=db.registers[parent];
+            if (tag=="view") {
+                auto hi=number(take(s,":"));
+                auto lo=number(unend(s,']'));
+                require(lo<=hi && hi<reg.bits,"invalid register slice");
+                reg.offset+=lo;
+                reg.bits=hi-lo+1;
+            }
+            db.registers[name]=reg;
+        } else require(false,"unknown ISA declaration");
+    }
+
+    static size_t selectOperation(ref Catalog db, string name, string cls) {
+        require(cls=="w" || cls=="l" || cls=="s" || cls=="d", "unknown value class");
+        require((name in db.byOperation) !is null, "unknown operation");
+        foreach (i; db.byOperation[name]) {
+            auto k = db.operations[i].selector;
+            if (k=="Ka" || k==("K" ~ cls) || (k=="Ki" && (cls=="w" || cls=="l")))
+                return i;
+        }
+        throw new Exception("no matching variant for " ~ name);
+    }
+
+    static Catalog loadFile(string path) {
+        import std.file : readText;
+        import std.path : absolutePath;
+        Catalog db;
+        db.path = absolutePath(path);
+        Operation op;
+        string section, bank;
+        size_t n;
+        try {
+            foreach (line; splitLines(readText(path))) {
+                ++n;
+                parseLine(db, section, bank, op, line);
+            }
+            require(section == "" && db.arch.length > 0 &&
+                    db.operations.length > 0 && db.machines.length > 0, "incomplete catalog");
+        } catch (Exception e) {
+            throw new Exception(db.path ~ ":" ~ to!string(n) ~ ": " ~ e.msg);
+        }
+        return db;
+    }
+
+    static Catalog load(string arch, string directory = "") {
+        import std.file : exists, isFile;
+        import std.path : dirName, buildPath;
+        import std.process : environment;
+        require(arch == "amd64" || arch == "arm64" || arch == "rv64", "unknown ISA target");
+        if (!directory.length) directory = environment.get("ARMORY_ISA_DIR", "");
+        auto roots = directory.length ? [directory] :
+            [buildPath(dirName(__FILE_FULL_PATH__), "instr"), "armory/instr", "instr"];
+        foreach (root; roots) {
+            auto path = buildPath(root, arch ~ ".isa");
+            if (!exists(path) || !isFile(path)) continue;
+            auto db = loadFile(path);
+            require(db.arch == arch, "architecture mismatch: " ~ db.path);
+            return db;
+        }
+        throw new Exception("cannot find " ~ arch ~ ".isa; set ARMORY_ISA_DIR");
+    }
+}

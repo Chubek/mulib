@@ -13609,3 +13609,323 @@ public:
   }
 };
 } // namespace mull
+
+// ISA catalogs (armory/instr)
+#include <filesystem>
+#include <fstream>
+#include <map>
+#include <cstdlib>
+#include <charconv>
+#include <stdexcept>
+
+namespace dsl::isa {
+using std::string;
+template<class T> using List = std::vector<T>;
+template<class T> using Dict = std::map<string,T>;
+using uint = unsigned;
+namespace fs = std::filesystem;
+
+inline void require(bool ok, string message) {
+    if (!ok) throw std::runtime_error(message);
+}
+inline uint number(string s) {
+    uint n;
+    auto r = std::from_chars(s.data(), s.data()+s.size(), n);
+    require(r.ec == std::errc{} && r.ptr == s.data()+s.size(), "invalid number");
+    return n;
+}
+inline string trim(string s) {
+    auto i = s.find_first_not_of(" \t\r\n");
+    return i == string::npos ? "" : s.substr(i,s.find_last_not_of(" \t\r\n")-i+1);
+}
+inline string take(string& s, string delimiter) {
+    auto i = s.find(delimiter);
+    require(i != string::npos, "expected " + delimiter);
+    auto first = s.substr(0,i);
+    s.erase(0,i+delimiter.size());
+    return first;
+}
+inline bool has(string const& s, string token) { return s.find(token)!=string::npos; }
+inline bool starts(string const& s, string token) { return s.find(token)==0; }
+inline string unend(string s, char end) {
+    require(!s.empty() && s.back()==end,"missing terminator");
+    s.pop_back();
+    return trim(s);
+}
+inline List<string> items(string s) {
+    List<string> result;
+    while (has(s,",")) result.push_back(trim(take(s,",")));
+    if (!trim(s).empty()) result.push_back(trim(s));
+    return result;
+}
+
+// JSON subset emitted by catalog.py. Reject unsupported values explicitly.
+struct Json {
+    enum Kind { object, array, text, integer, boolean, null_value } kind = null_value;
+    Dict<Json> fields;
+    List<Json> elements;
+    string scalar;
+    const Json& operator[](const string& key) const { return fields.at(key); }
+};
+struct Reader {
+    const string& s;
+    size_t i = 0;
+    bool eat(char c) {
+        while(i<s.size() && (s[i]==' ' || s[i]=='\t' || s[i]=='\r')) ++i;
+        if(i==s.size() || s[i]!=c) return false;
+        ++i;
+        return true;
+    }
+    string quoted() {
+        require(eat('"'),"expected quoted string");
+        string out;
+        while(i<s.size()) {
+            char c=s[i++];
+            if(c=='"') return out;
+            if(c=='\\') {
+                c=s.at(i++);
+                if(c=='n') c='\n';
+                else if(c=='t') c='\t';
+                else if(c=='r') c='\r';
+                else require(c=='"' || c=='\\' || c=='/',"unsupported escape");
+            }
+            out+=c;
+        }
+        throw std::runtime_error("unterminated string");
+    }
+    Json read(unsigned depth=0) {
+        require(depth<64,"deep JSON");
+        Json v;
+        if(eat('{')) {
+            v.kind=Json::object;
+            if(!eat('}')) {
+                do {
+                    auto key=quoted();
+                    require(eat(':'),"expected colon");
+                    require(v.fields.emplace(key,read(depth+1)).second,"duplicate key");
+                } while(eat(','));
+                require(eat('}'),"expected }");
+            }
+        } else if(eat('[')) {
+            v.kind=Json::array;
+            if(!eat(']')) {
+                do { v.elements.push_back(read(depth+1)); } while(eat(','));
+                require(eat(']'),"expected ]");
+            }
+        } else if(s.at(i)=='"') {
+            v.kind=Json::text;
+            v.scalar=quoted();
+        } else {
+            auto start=i;
+            while(i<s.size() && string(",]} \t\r").find(s[i])==string::npos) ++i;
+            v.scalar=s.substr(start,i-start);
+            if(v.scalar=="true" || v.scalar=="false") v.kind=Json::boolean;
+            else if(v.scalar!="null") { number(v.scalar); v.kind=Json::integer; }
+        }
+        return v;
+    }
+};
+inline Json decode(string s) {
+    Reader reader{s};
+    auto v=reader.read();
+    require(reader.i==s.size(),"trailing JSON");
+    return v;
+}
+inline string field(const Json& v,string k) {
+    require(v.kind==Json::object,"expected object");
+    return v.fields.count(k) ? v[k].scalar : "";
+}
+inline string lowerName(string s) {
+    for(auto& c:s) if(c>='A' && c<='Z') c+='a'-'A';
+    return s;
+}
+struct Register {
+    string bank, root;
+    uint bits, index, offset;
+};
+struct Operand {
+    string role, kind;
+    List<string> banks;
+};
+struct Part {
+    string literal, role, view;
+};
+struct Operation {
+    string name, category, selector, setup, syntax;
+    List<Operand> operands;
+    List<Part> parts;
+};
+struct Catalog {
+    string arch, path;
+    Dict<string> profile;
+    Dict<Register> registers;
+    Dict<uint> flags;
+    List<Operation> operations;
+    List<Json> machines;
+    Dict<List<size_t>> byOperation, byMnemonic;
+};
+
+inline Register parseRegister(string& s, string bank) {
+    auto name = take(s,"(");
+    auto bits = number(take(s,")="));
+    require(bits>0,"zero-width register");
+    return Register{bank, name, bits, number(s), 0};
+}
+
+inline void finishOp(Catalog& db, Operation& op) {
+    require(op.selector!="" && op.syntax!="" && op.category!="","incomplete operation");
+    require(op.setup=="" || op.setup=="ordered" || op.setup=="commutative","unknown setup");
+    string rest = op.syntax;
+    while (has(rest,"{")) {
+        auto literal = take(rest,"{");
+        require(!has(literal,"}"),"unexpected brace");
+        auto role = take(rest,"}");
+        string view;
+        if (has(role,":")) {
+            auto key = take(role,":");
+            view = role;
+            role = key;
+            require(view=="i8" || view=="i16" || view=="i32" || view=="i64" ||
+                    view=="f32" || view=="f64" || view=="mem","unknown view");
+        }
+        bool found = (role=="suffix" || role=="scratch") && view=="";
+        for (auto arg : op.operands)
+            if (arg.role==role && ((arg.kind=="mem")==(view=="mem"))) found=true;
+        require(found,"invalid template operand");
+        op.parts.push_back(Part{literal,role,view});
+    }
+    require(!has(rest,"}"),"unexpected brace");
+    op.parts.push_back(Part{rest,"",""});
+    db.byOperation[op.name].push_back(db.operations.size());
+    db.operations.push_back(op);
+}
+
+inline void parseLine(Catalog& db, string& section, string& bank, Operation& op, string s) {
+    s=trim(s);
+    if (s=="" || starts(s,"//")) return;
+    if (section!="") {
+        if (s=="}") {
+            if (section=="op") finishOp(db,op);
+            section="";
+            return;
+        }
+        if (section=="regclass") {
+            s=unend(s,',');
+            auto reg=parseRegister(s,bank);
+            db.registers[reg.root]=reg;
+            return;
+        }
+        auto key=trim(take(s,"="));
+        s=unend(s,';');
+        if (starts(s,"\"")) s=decode(s).scalar;
+        if (section=="arch") db.profile[key]=s;
+        else if (key=="class") op.category=s;
+        else if (key=="qbe_match") op.selector=s;
+        else if (key=="syntax") op.syntax=s;
+        else if (key=="two_address") op.setup=s;
+        else if (key=="operands") {
+            for (auto arg : items(s)) {
+                Operand operand;
+                operand.role=trim(take(arg,":"));
+                operand.kind=trim(take(arg,"("));
+                require(operand.kind=="reg" || operand.kind=="mem","unknown operand kind");
+                arg=unend(arg,')');
+                while(has(arg,"|")) operand.banks.push_back(take(arg,"|"));
+                operand.banks.push_back(arg);
+                op.operands.push_back(operand);
+            }
+        } else require(false,"unknown operation attribute");
+        return;
+    }
+    auto tag=take(s," ");
+    s=trim(s);
+    if (tag=="arch" || tag=="regclass" || tag=="op") {
+        auto name=unend(s,'{');
+        section=tag;
+        if (tag=="arch") {
+            require(db.arch=="","duplicate architecture");
+            db.arch=name;
+        } else if (tag=="regclass") bank=name;
+        else { op=Operation(); op.name=name; }
+    } else if (tag=="machine") {
+        auto row=decode(s);
+        auto form=field(row,"inst");
+        if (form!="") {
+            auto mnemonic=lowerName(has(form," ") ? take(form," ") : form);
+            db.byMnemonic[mnemonic].push_back(db.machines.size());
+        } else require(field(row,"imports")!="","missing instruction");
+        db.machines.push_back(row);
+    } else if (tag=="flags") {
+        auto group=trim(take(s,"{"));
+        for (auto entry : items(unend(s,'}'))) {
+            auto key=take(entry,"=");
+            db.flags[group+"."+key]=number(entry);
+        }
+    } else if (tag=="special") {
+        s=unend(s,';');
+        auto reg=parseRegister(s,"special");
+        db.registers[reg.root]=reg;
+    } else if (tag=="alias" || tag=="view") {
+        auto name=trim(take(s,"="));
+        s=unend(s,';');
+        auto parent=tag=="view" ? take(s,"[") : s;
+        require(db.registers.count(parent)!=0,"unknown parent register");
+        auto reg=db.registers[parent];
+        if (tag=="view") {
+            auto hi=number(take(s,":"));
+            auto lo=number(unend(s,']'));
+            require(lo<=hi && hi<reg.bits,"invalid register slice");
+            reg.offset+=lo;
+            reg.bits=hi-lo+1;
+        }
+        db.registers[name]=reg;
+    } else require(false,"unknown ISA declaration");
+}
+
+inline size_t selectOperation(const Catalog& db, string name, string cls) {
+    require(cls=="w" || cls=="l" || cls=="s" || cls=="d", "unknown value class");
+    for (auto i : db.byOperation.at(name)) {
+        const auto& k = db.operations.at(i).selector;
+        if (k=="Ka" || k=="K"+cls || (k=="Ki" && (cls=="w" || cls=="l")))
+            return i;
+    }
+    throw std::runtime_error("no matching variant for " + name);
+}
+
+inline Catalog loadFile(const fs::path& path) {
+    std::ifstream input(path);
+    require(input.good(), "cannot open " + path.string());
+    Catalog db;
+    db.path=fs::absolute(path).string();
+    Operation op;
+    string line, section, bank;
+    size_t n=0;
+    try {
+        while(std::getline(input,line)) {
+            ++n;
+            parseLine(db,section,bank,op,line);
+        }
+        require(!input.bad() && section.empty() && !db.arch.empty() &&
+                !db.operations.empty() && !db.machines.empty(),"incomplete catalog");
+    } catch(const std::exception& e) {
+        throw std::runtime_error(db.path+":"+std::to_string(n)+": "+e.what());
+    }
+    return db;
+}
+
+inline Catalog load(string arch, fs::path directory={}) {
+    require(arch=="amd64" || arch=="arm64" || arch=="rv64","unknown ISA target");
+    if(directory.empty())
+        if(auto env=std::getenv("ARMORY_ISA_DIR")) directory=env;
+    List<fs::path> roots{directory};
+    if(directory.empty()) roots={fs::path(__FILE__).parent_path()/"instr","armory/instr","instr"};
+    for(const auto& root:roots) {
+        auto path=root/(arch+".isa");
+        if(!fs::is_regular_file(path)) continue;
+        auto db=loadFile(path);
+        require(db.arch==arch,"architecture mismatch: "+db.path);
+        return db;
+    }
+    throw std::runtime_error("cannot find "+arch+".isa; set ARMORY_ISA_DIR");
+}
+} // namespace dsl::isa
