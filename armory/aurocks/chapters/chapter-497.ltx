@@ -1,0 +1,167 @@
+\section{Send Data, Not Target Code}
+
+The m4 layer is deliberately boring. A generated file contains only
+definitions of integer lists and a final call to \texttt{AUROCK\_EMIT}.
+It does not contain C, C++, Go, Pascal, or Python. The profile owns the
+target-language text. This split is what makes five profiles practical:
+the generator never needs to know how a language spells an array or a
+callback.
+
+\begin{verbatim}
+m4_define(@@AUROCK_TERM_COUNT@@, @@9@@)
+m4_define(@@AUROCK_NT_COUNT@@, @@3@@)
+m4_define(@@AUROCK_ACCEPT_STATE@@, @@4@@)
+m4_define(@@AUROCK_RULE_LHS@@, @@0,0,0,0,1,1,1,2,2,2@@)
+m4_define(@@AUROCK_RULE_LEN@@, @@1,3,3,1,3,3,1,1,1,3@@)
+...
+AUROCK_EMIT
+\end{verbatim}
+
+The quoted bodies use \texttt{@@} as the m4 quote pair. The profile
+selects that pair with \texttt{m4\_changequote} before the data is read.
+The data does not call \texttt{changequote} again. That detail matters:
+if the data repeated the call while \texttt{@@} was already active, m4
+would parse the argument itself as a quoted string and reset the quote
+pair to a comma. The visible symptom was a stream of ``excess arguments
+to builtin define'' warnings and a generated file full of unexpanded
+macro names.
+
+\section{Use m4 -P to Keep Builtins Out of the Way}
+
+The profiles contain target-language identifiers such as
+\texttt{eval}, \texttt{index}, and \texttt{format}. These are also m4
+builtins. Without protection, the C++ body's call to
+\texttt{p.eval(...)} was expanded as the m4 \texttt{eval} builtin, and
+the generated code became \texttt{if (!p.)}. The fix is to run m4 with
+\texttt{-P}, which prefixes every builtin with \texttt{m4\_}. Our own
+macros remain \texttt{AUROCK\_*}; the builtins we call become
+\texttt{m4\_define}, \texttt{m4\_changequote}, and \texttt{m4\_dnl}.
+A target identifier named \texttt{eval} is then just an identifier.
+
+\begin{center}
+\begin{tabular}{lll}
+\hline
+Macro & Payload & Used by profile for \\
+\hline
+\texttt{AUROCK\_TERM\_COUNT} & integer & table bounds \\
+\texttt{AUROCK\_TERM\_IGNORE} & integer list & layout filter \\
+\texttt{AUROCK\_DFA\_START} & state ids & terminal matcher \\
+\texttt{AUROCK\_DFA\_EDGE\_BYTE} & byte list & sparse transitions \\
+\texttt{AUROCK\_RULE\_LHS} & nonterminal ids & reduce/goto \\
+\texttt{AUROCK\_ACTION\_OFF} & offsets & action lookup \\
+\texttt{AUROCK\_ACTION\_DATA} & kind/arg pairs & shift/reduce/accept \\
+\texttt{AUROCK\_GOTO} & state or \texttt{-1} & nonterminal goto \\
+\hline
+\end{tabular}
+\end{center}
+
+The data file ends with \texttt{AUROCK\_EMIT}, not with an m4
+\texttt{include}. A profile defines the macro and is read first:
+\texttt{m4 -P profiles/C.m4 grammar.m4}. The expansion order is the
+contract. If the data were read first, \texttt{AUROCK\_EMIT} would be
+undefined and the output would contain the literal word. If the profile
+were read after the data, the tables would be expanded before they were
+defined.
+
+\Cref{fig:visual-497} shows the order. The profile defines
+\texttt{AUROCK\_EMIT} and the target-language helpers. The data defines
+the tables. The final macro call expands the body with the tables
+already in scope.
+
+% Explanatory visual
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[tome diagram]
+  \node[tome box dark] (prof) at (0,0) {profile.m4};
+  \node[tome box] (def) at (3.0,0) {macro definitions};
+  \node[tome box] (data) at (0,-2.0) {grammar.m4};
+  \node[tome box] (tables) at (3.0,-2.0) {integer tables};
+  \node[tome box accent] (emit) at (6.0,-1.0) {AUROCK\_EMIT};
+  \node[tome box accent] (out) at (8.6,-1.0) {parser};
+  \draw[tome arrow] (prof) -- (def);
+  \draw[tome arrow] (data) -- (tables);
+  \draw[tome arrow] (def) -- (emit);
+  \draw[tome arrow] (tables) -- (emit);
+  \draw[tome arrow] (emit) -- (out);
+\end{tikzpicture}
+\caption{The profile supplies definitions; the data supplies tables; the
+final macro call expands the target parser.}
+\label{fig:visual-497}
+\end{figure}
+
+\section{Emit Integers So Quoting Cannot Matter}
+
+The emitter's core is a function that writes a named integer list. It
+writes a dummy zero for an empty list because a profile array with an
+empty initializer is not portable across all five target languages. The
+count macros tell the profile the real length, so the dummy is never
+read.
+
+\begin{verbatim}
+static void emit_ints(FILE *out, const char *name, const int *v, size_t n) {
+    fprintf(out, "m4_define(@@%s@@, @@", name);
+    if (n == 0) {
+        fputc('0', out);
+    } else {
+        for (size_t i = 0; i < n; ++i) {
+            if (i) fputc(',', out);
+            fprintf(out, "%d", v[i]);
+        }
+    }
+    fputs("@@)\n", out);
+}
+\end{verbatim}
+
+Terminal names and patterns are emitted as byte arrays, not as quoted
+strings. The profile reconstructs a name only for diagnostics; the
+matcher uses the pattern bytes indirectly through the DFA tables. A
+C string with an apostrophe, a Python string with a bracket, or a Pascal
+string with a quote cannot terminate an m4 quote because none of those
+strings appears in the data.
+
+\section{Do Not Confuse a Buffer With a C String}
+
+The first \texttt{run\_m4} built a shell command in a growable
+\texttt{Str} and passed \texttt{cmd.data} to \texttt{system}. A
+\texttt{Str} carries a length and is not NUL-terminated until
+\texttt{str\_take} is called. The shell read past the end of the buffer,
+and the generated output path acquired trailing garbage. The parser
+appeared to succeed while writing nothing, because the redirection
+target was not the intended file.
+
+The fix is to call \texttt{str\_take}, which appends the terminator and
+transfers ownership. The same rule applies to the profile path used by
+\texttt{access}: every C API that expects a C string gets a terminated
+buffer, and every \texttt{Str} that is still growing does not.
+
+% Annotated walkthrough
+\section{Run the Expander}
+
+The driver's profile branch writes the data to a temporary file and
+invokes m4. The command is built with shell quoting because profile
+directories and output paths can contain spaces.
+
+\begin{verbatim}
+char *qprofile = shell_quote(ppath);
+char *qm4 = shell_quote(m4_path);
+char *qout = out_path ? shell_quote(out_path) : NULL;
+Str cmd; str_init(&cmd);
+str_append_cstr(&cmd, "m4 -P ");
+str_append_cstr(&cmd, qprofile);
+str_push(&cmd, ' ');
+str_append_cstr(&cmd, qm4);
+if (qout) {
+    str_append_cstr(&cmd, " > ");
+    str_append_cstr(&cmd, qout);
+}
+char *cmdline = str_take(&cmd);
+int rc = system(cmdline);
+free(cmdline);
+\end{verbatim}
+
+The temporary file is removed after the expansion, whether m4 succeeds
+or fails. A user who wants to inspect the data can run
+\texttt{aurock grammar.g -o data.m4} and read it. A user who wants to
+change the profile can copy one of the five files and pass \texttt{-I}
+to point at the copy. The generator itself does not need to be rebuilt
+for a profile change.

@@ -1,0 +1,173 @@
+\section{Read Directives Before You Read Rules}
+
+A grammar file has two regions. Before \texttt{\%\%} are declarations;
+after it are rules. The reader in \texttt{src/grammar.c} handles the
+declarations first because a rule can refer to a terminal that was
+declared earlier, and a literal in a rule may create a terminal that was
+not declared at all. The declaration region also fixes the start symbol
+and the layout patterns.
+
+\begin{center}
+\begin{tabular}{lll}
+\hline
+Directive & Meaning & Example \\
+\hline
+\texttt{\%name} & diagnostic name & \texttt{\%name Calc} \\
+\texttt{\%terminal} & named regular expression & \texttt{\%terminal NUM /[0-9]+/} \\
+\texttt{\%terminal} & exact quoted literal & \texttt{\%terminal PLUS "+"} \\
+\texttt{\%ignore} & layout between terminals & \texttt{\%ignore /[ \textbackslash t\textbackslash r\textbackslash n]+/} \\
+\texttt{\%start} & start nonterminal & \texttt{\%start expr} \\
+\texttt{\%\%} & end of declarations & \\
+\hline
+\end{tabular}
+\end{center}
+
+The reader accepts three comment forms: \texttt{\#} to end of line,
+\texttt{//} to end of line, and \texttt{/* ... */}. Comments are skipped
+by the same scanner that skips whitespace, so a comment may appear
+between a nonterminal and its colon. A \texttt{/} that begins a regular
+expression is not a comment: the reader checks for \texttt{//} and
+\texttt{/*} only when it is not expecting a pattern.
+
+Terminal patterns are regular expressions in the dialect described in
+\Cref{ch:aurocks-regex}. A quoted literal is different: it denotes
+bytes, and the reader escapes those bytes before storing the pattern.
+That distinction matters for \texttt{"*"}. The literal denotes the byte
+\texttt{*}; the pattern \texttt{/*/} would be a syntax error because the
+second \texttt{/} ends an empty regular expression. The reader turns the
+literal into \texttt{\textbackslash *} so the regex compiler sees an
+escaped metacharacter.
+
+\section{Resolve Names Without Letting the Terminal Count Move}
+
+The rule reader has a subtle ordering problem. Inline literals and
+anonymous regular expressions add terminals while rules are being read.
+A nonterminal encoded as \texttt{nterms + id} at the moment it is read
+can therefore point at the wrong symbol after a later literal increases
+\texttt{nterms}. The first implementation did exactly that, and a rule
+such as \texttt{expr : expr "+" term} was printed as
+\texttt{expr : \$lit0 \$lit0 term} because the first \texttt{expr} had
+been encoded with the old terminal count.
+
+The fix is to use a temporary encoding. Terminals are nonnegative and
+known immediately; nonterminals are stored as \texttt{-1 - id} while the
+rule is being read. The final pass rewrites every negative symbol to
+\texttt{nterms + (-1 - symbol)} after the terminal list is complete.
+The intermediate representation is not a grammar the LR builder ever
+sees; it is a local convention that keeps the two namespaces apart until
+the counts stop moving.
+
+\begin{verbatim}
+} else {
+    /* Negative ids keep nonterminals distinct while
+     * inline literals are still adding terminals.  A
+     * final pass rewrites them to nterms + nt. */
+    intvec_push(&rhs, -1 - grammar_add_nt(g, sym));
+}
+...
+for (int i = 0; i < g->nrules; ++i)
+    for (size_t j = 0; j < g->rules[i].rhs.len; ++j) {
+        int s = g->rules[i].rhs.data[j];
+        if (s < 0) g->rules[i].rhs.data[j] = g->nterms + (-1 - s);
+    }
+\end{verbatim}
+
+The same final pass is a good place to validate the grammar. Every
+nonterminal must have at least one rule. A nonterminal mentioned only on
+a right-hand side is not an error at read time---forward references are
+useful---but it becomes an error if no rule defines it. The start symbol
+must exist. Reachability is only a warning: a grammar fragment may be
+kept for a later extension, and a warning is more useful than a refusal
+to generate. The LR builder will simply never enter an unreachable
+nonterminal's item sets.
+
+\Cref{fig:visual-491} separates the three representations involved:
+source text, the temporary symbol encoding, and the final grammar. The
+temporary encoding never reaches the DFA builder or the m4 emitter. It
+exists only between the rule reader and the rewrite pass.
+
+% Explanatory visual
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[tome diagram]
+  \node[tome box] (src) at (0,0) {source bytes};
+  \node[tome box dark] (decl) at (3.2,0) {declarations};
+  \node[tome box dark] (rule) at (6.4,0) {rules};
+  \node[tome box accent] (neg) at (9.4,1) {negative ids};
+  \node[tome box accent] (fin) at (9.4,-1) {final symbols};
+  \draw[tome arrow] (src) -- (decl);
+  \draw[tome arrow] (decl) -- (rule);
+  \draw[tome arrow] (rule) -- (neg);
+  \draw[tome arrow] (neg) -- (fin);
+\end{tikzpicture}
+\caption{Nonterminals use a temporary negative encoding until the
+terminal count is final.}
+\label{fig:visual-491}
+\end{figure}
+
+\section{Accept the Empty Alternative Explicitly}
+
+An empty alternative is written as an empty right-hand side:
+\texttt{opt : | ID ;} derives either nothing or an identifier. The
+reader also accepts \texttt{\%empty} as an explicit spelling so a
+tutorial grammar can show the intent without relying on whitespace. The
+two forms produce the same zero-length right-hand side. The LR builder
+handles a zero-length rule like any other; the GLR driver's reduction
+step pops zero stack edges and uses the current position as both the
+start and the end of the new forest node.
+
+The reader does not perform left-factoring, precedence rewriting, or
+epsilon elimination. Those are grammar transformations, not input
+syntax. Keeping them out of the reader means the tables describe the
+grammar the author wrote, and a diagnostic about a conflict points at a
+real property of that grammar rather than at a hidden rewrite.
+
+% Annotated walkthrough
+\section{Walk the Rule Loop}
+
+The rule loop is worth reading slowly because it is where most grammar
+mistakes become visible. It reads a left-hand side, expects a colon, then
+reads alternatives until a semicolon. A bar starts another alternative;
+an empty alternative is legal.
+
+\begin{verbatim}
+char *lhs_name = gp_ident(&p);
+int lhs = grammar_add_nt(g, lhs_name);
+expect_char(&p, ':');
+for (;;) {
+    IntVec rhs; intvec_init(&rhs);
+    for (;;) {
+        gp_skip(&p);
+        int c = gp_peek_raw(&p);
+        if (c < 0 || c == '|' || c == ';') break;
+        if (c == '"' || c == '\'') {
+            Str bytes = gp_quoted(&p);
+            intvec_push(&rhs, add_literal_terminal(&p, &bytes));
+        } else if (c == '/') {
+            Str pat = gp_regex(&p);
+            intvec_push(&rhs, add_regex_terminal(&p, &pat));
+        } else if (is_ident_start(c)) {
+            char *sym = gp_ident(&p);
+            int t = grammar_find_terminal(g, sym);
+            if (t >= 0) intvec_push(&rhs, t);
+            else intvec_push(&rhs, -1 - grammar_add_nt(g, sym));
+            free(sym);
+        } else {
+            gp_error(&p, "expected a grammar symbol");
+        }
+    }
+    grammar_add_rule(g, lhs, &rhs);
+    if (gp_peek_raw(&p) == '|') { gp_get(&p); continue; }
+    if (gp_peek_raw(&p) == ';') { gp_get(&p); break; }
+    gp_error(&p, "expected '|' or ';' after an alternative");
+}
+\end{verbatim}
+
+The loop deliberately does not decide whether an identifier is a
+nonterminal until it has checked the terminal table. This makes
+\texttt{NUM} a terminal reference when it is declared and a
+nonterminal reference otherwise. A grammar that declares a terminal and
+a nonterminal with the same name is rejected by the duplicate-terminal
+check only for the terminal; the reader's precedence rule is simple and
+documented, and a project that wants two namespaces should use different
+spellings.

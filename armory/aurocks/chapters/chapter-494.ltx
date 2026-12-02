@@ -1,0 +1,177 @@
+\section{Do Not Copy a Stack for Every Thread}
+
+A naive GLR driver gives every parallel parse its own stack. When a
+conflict forks the parse, the new thread copies the stack; when two
+threads reach the same state with the same prefix, the driver either
+duplicates work or compares stacks by value. The first is wasteful; the
+second is easy to get wrong. Aurocks uses a persistent stack instead.
+A stack node is immutable after creation and points to its predecessor.
+A fork creates one new node, not a copy of the prefix.
+
+The graph-structured stack is the resulting DAG. Two nodes with the same
+state and the same predecessor share that predecessor, and a reduction
+can walk down the same suffix from either node. The driver never needs a
+separate "merge" operation: interning a node with an existing key returns
+the existing node, and the worklist simply does not enqueue a second
+copy. Sharing is a property of the representation, not a phase of the
+algorithm.
+
+\begin{verbatim}
+typedef struct {
+    int state;       /* LR state after this symbol */
+    int prev;        /* predecessor node, or -1 at the base */
+    int forest;      /* packed forest node for the symbol */
+    int pos;         /* input position after the symbol */
+    int next_active; /* worklist link for one position */
+} AurockNode;
+\end{verbatim}
+
+The four key fields deserve separate explanations. \texttt{state} is the
+LR state reached after consuming the symbol. \texttt{prev} is the rest of
+the stack. \texttt{forest} identifies the symbol's parse forest. The
+\texttt{pos} field is the input position after the symbol, including any
+layout skipped after it. A node is keyed by all four. Dropping
+\texttt{forest} would merge two different derivations of the same
+nonterminal; dropping \texttt{pos} would merge nodes from different
+spans. Dropping \texttt{prev} would merge different stack suffixes.
+
+\section{Intern Forests by Rule and Span}
+
+A forest node represents one nonterminal or terminal occurrence. Its key
+is \texttt{(rule, start, end)}. A terminal leaf uses a negative rule
+number, \texttt{-1 - terminal}; a user rule uses its LR rule number.
+The span is a half-open byte interval. Two reductions of the same rule
+over the same span are the same forest node even if they were reached by
+different stacks. Their child tuples are alternatives of that node.
+
+\begin{verbatim}
+typedef struct {
+    int rule;      /* >= 0 user rule; < 0 leaf terminal (-1 - term) */
+    int start;
+    int end;
+    int alt_head;  /* first alternative, or -1 */
+} AurockForest;
+
+typedef struct {
+    int child_off; /* offset into the flat child array */
+    int child_len;
+    int next_alt;
+} AurockAlt;
+\end{verbatim}
+
+The alternatives are stored in a flat child array and a linked list of
+\texttt{AurockAlt} records. The first alternative is the one the
+evaluator uses by default. The linked list is what makes the forest
+\emph{packed}: an ambiguous node stores several child tuples without
+duplicating the node header or the child values that are shared.
+
+\Cref{fig:visual-494} shows a shared prefix and two alternatives. The
+prefix nodes are shared by both parse paths; only the reduction at the
+top has two child tuples. A full parse tree would duplicate the prefix
+for each alternative. The packed forest does not.
+
+% Explanatory visual
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[tome diagram]
+  \node[tome box dark] (base) at (0,0) {base};
+  \node[tome box] (a) at (2.6,0.9) {state 1};
+  \node[tome box] (b) at (2.6,-0.9) {state 1};
+  \node[tome box accent] (c) at (5.4,0.9) {state 6};
+  \node[tome box accent] (d) at (5.4,-0.9) {state 6};
+  \draw[tome arrow] (a) -- (base);
+  \draw[tome arrow] (b) -- (base);
+  \draw[tome arrow] (c) -- (a);
+  \draw[tome arrow] (d) -- (b);
+  \node[right=2mm of c, font=\scriptsize, align=left] {alt 1};
+  \node[right=2mm of d, font=\scriptsize, align=left] {alt 2};
+\end{tikzpicture}
+\caption{Two parse paths share the base node and the terminal prefix.
+The forest node at the top has two child tuples.}
+\label{fig:visual-494}
+\end{figure}
+
+\section{Keep the Span Honest Around Layout}
+
+The \texttt{start} of a reduction is the position of the base node, not
+the position of the first child. For a nonempty rule, the base node is
+the stack before the right-hand side; its position is the end of the
+previous symbol. That position may be before layout bytes that the
+parser skipped. The nonterminal's span therefore includes the layout
+between its children. A leaf span, by contrast, covers exactly the
+matched bytes and excludes the layout that follows it. This convention
+is simple and consistent: a parent span covers its children and the gaps
+between them, while a leaf span covers only the terminal.
+
+An empty rule has no children. Its start and end are both the current
+position. The base node is the top node itself. The goto lookup then
+uses the base state, which is the state before the empty reduction. This
+is the same path as a nonempty rule with a zero-length right-hand side;
+no special case is needed in the driver beyond \texttt{len == 0}.
+
+\section{Use the State, Not the Node Id}
+
+The goto table is indexed by state, but a reduction has a base
+\emph{node}. The first implementation wrote
+\texttt{aurock\_goto[base * nts + lhs]}, using the node id as if it were
+a state. The calculator happened to work for the first few reductions
+because node ids and states coincided at the base of the stack; it failed
+as soon as a reduction had a base node deeper in the graph. The correct
+index is \texttt{p->nodes[base].state}. This is a representative GLR
+bug: node identity and automaton state are different spaces, and the
+compiler cannot tell them apart because both are integers.
+
+% Annotated walkthrough
+\section{Intern a Node and Add an Alternative}
+
+The two interning functions are the only places that create graph nodes.
+Both check an open-addressing hash table before appending, and both
+return the existing id when the key is present.
+
+\begin{verbatim}
+static int aurock_node_intern(AurockParse *p, int state, int prev,
+                              int forest, int pos, int *created) {
+    int found = aurock_node_find(p, state, prev, forest, pos);
+    if (found >= 0) { *created = 0; return found; }
+    ...
+    int id = (int)p->nnodes++;
+    p->nodes[id].state = state;
+    p->nodes[id].prev = prev;
+    p->nodes[id].forest = forest;
+    p->nodes[id].pos = pos;
+    p->nodes[id].next_active = -1;
+    aurock_node_insert(p, id);
+    *created = 1;
+    return id;
+}
+\end{verbatim}
+
+The \texttt{created} flag matters to the driver: a newly created node
+must be pushed onto the worklist, while an existing node has already had
+its actions explored. If a reduction adds a new alternative to an
+existing forest node but returns an existing stack node, the driver does
+not need to revisit the stack node: its outgoing actions depend on the
+state, not on the forest alternative. The new alternative will be
+visible when the forest is counted or evaluated.
+
+\begin{verbatim}
+static void aurock_forest_add_alt(AurockParse *p, int fid,
+                                  const int *children, int len) {
+    AurockForest *f = &p->forests[fid];
+    for (int a = f->alt_head; a >= 0; a = p->alts[a].next_alt) {
+        AurockAlt *alt = &p->alts[a];
+        if (alt->child_len != len) continue;
+        if (len == 0 ||
+            memcmp(p->alt_children + alt->child_off, children,
+                   (size_t)len * sizeof(int)) == 0)
+            return;
+    }
+    ...
+}
+\end{verbatim}
+
+The duplicate check compares child ids, not child values. Two
+alternatives are the same parse if they use the same forest nodes in the
+same order; their semantic values are computed later. This keeps the
+forest canonical even when the same reduction is reached by several GLR
+paths.

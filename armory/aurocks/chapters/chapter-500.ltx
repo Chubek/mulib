@@ -1,0 +1,200 @@
+\section{Test the Generator and the Generated}
+
+A parser generator has two kinds of tests. The first checks the
+generator: does it read a grammar, build the expected states, and emit
+the expected data? The second checks a generated parser: does it accept
+the language, reject malformed input, and report ambiguity correctly?
+Aurocks' regression runner does both, but it keeps the assertions close
+to the artifacts a user can inspect.
+
+\begin{center}
+\begin{tabular}{lll}
+\hline
+Check & Artifact & Expected \\
+\hline
+data shape & \texttt{calc.m4} & defines tables, calls \texttt{AUROCK\_EMIT} \\
+grammar dump & \texttt{--dump-grammar} & rules with resolved symbols \\
+deterministic parse & C \texttt{calc\_c} & \texttt{1+2*3} = 7, one tree \\
+precedence & C \texttt{calc\_c} & \texttt{(1+2)*3} = 9 \\
+ambiguity & C \texttt{ambig\_c} & \texttt{1+2*3} = 9, two trees \\
+rejection & C \texttt{calc\_c} & \texttt{1+} fails at a byte offset \\
+scanner reuse & C \texttt{scan\_c} & token stream from the same DFAs \\
+cross-profile & C++, Python, Pascal & same values and metadata \\
+Go parse & \texttt{calc.go} & \texttt{go test} passes \\
+\hline
+\end{tabular}
+\end{center}
+
+The deterministic grammar has one tree for each test input, so the
+value comparison is meaningful. The ambiguous grammar has two trees for
+\texttt{1+2*3}; the test checks the count and the first-alternative
+value, not a particular precedence. A test that expected the
+mathematically conventional value 7 on the ambiguous grammar would be
+testing an undeclared disambiguation policy. The runner expects 9 for
+the first alternative and says so.
+
+The rejection test is deliberately weak. It checks that the parse fails
+and that the message contains \texttt{parse error}, but it does not pin
+the exact byte offset. A GLR parser can have several live threads at the
+furthest position; the furthest position is stable for this input, but a
+future table change could move it. Pinning the offset would make the
+test a regression test for the table rather than for the failure
+behavior.
+
+\section{Compare Profiles by Observable Behavior}
+
+The same grammar and the same driver semantics should produce the same
+value and tree count in every profile. Aurocks' test runner compiles and
+runs C, C++, Python, Free Pascal, and Go. The comparison is behavioral,
+not textual: the profiles are allowed to differ in memory layout, error
+wording, and container order.
+
+\begin{center}
+\begin{tabular}{llll}
+\hline
+Profile & Compiler / runtime & Test status & Value model \\
+\hline
+C & \texttt{cc -std=c11} & executed & \texttt{long long} \\
+C++ & \texttt{g++ -std=c++11} & executed & \texttt{long long} \\
+Python & \texttt{python3} & executed & \texttt{int} \\
+Pascal & \texttt{fpc -Mobjfpc} & executed & \texttt{Int64} \\
+Go & \texttt{go} & executed & \texttt{int64} \\
+\hline
+\end{tabular}
+\end{center}
+
+The Go test is a reminder that the environment is part of the test. The
+Go compiler was present but the default \texttt{GOROOT} pointed at an
+empty directory; the runner sets \texttt{GOROOT=/usr/lib/go} and then
+runs the test in a directory that contains only the generated parser and
+the Go test file. The test disables vet explicitly so that a missing
+auxiliary tool cannot mask the result of the parser test. The appendix
+labels the toolchain detail because a green test is evidence only when
+the command that produced it is known.
+
+\Cref{fig:visual-500} shows the test pipeline. The generator is built
+once. Each profile is generated from the same data. Each available
+runtime is exercised with the same inputs. The comparison is at the
+level of values, tree counts, and exit status, not at the level of
+source text.
+
+% Explanatory visual
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[tome diagram]
+  \node[tome box dark] (gen) at (0,0) {aurock};
+  \node[tome box] (c) at (3.2,1.6) {C};
+  \node[tome box] (cpp) at (3.2,0.5) {C++};
+  \node[tome box] (py) at (3.2,-0.6) {Python};
+  \node[tome box] (pas) at (3.2,-1.7) {Pascal};
+  \node[tome box accent] (run) at (6.6,-0.6) {same inputs};
+  \node[tome box accent] (cmp) at (9.4,-0.6) {values, trees};
+  \draw[tome arrow] (gen) -- (c);
+  \draw[tome arrow] (gen) -- (cpp);
+  \draw[tome arrow] (gen) -- (py);
+  \draw[tome arrow] (gen) -- (pas);
+  \draw[tome arrow] (c) -- (run);
+  \draw[tome arrow] (cpp) -- (run);
+  \draw[tome arrow] (py) -- (run);
+  \draw[tome arrow] (pas) -- (run);
+  \draw[tome arrow] (run) -- (cmp);
+\end{tikzpicture}
+\caption{The same grammar, the same inputs, and the same expected values
+across profiles.}
+\label{fig:visual-500}
+\end{figure}
+
+\section{State the Complexity and the Limits}
+
+For a deterministic LR region, the driver behaves like an LR parser: one
+stack, one action per position, linear time in the input length. For an
+ambiguous grammar, the number of stack nodes and forest alternatives can
+grow with the number of parses. The packed forest shares prefixes, but
+it does not make an exponential ambiguity polynomial. The tree count is
+saturated at one billion, and the evaluator follows one alternative, so
+the semantic pass is linear in the forest size rather than in the tree
+count.
+
+The SLR tables can contain conflicts that a canonical LR(1) construction
+would resolve by splitting states. The extra actions make the GLR search
+larger than necessary, but they do not add strings to the language: an
+invalid path eventually has no action and dies. A production generator
+would likely use LALR(1) or canonical LR(1) tables to reduce the forest
+and the conflict count. Aurocks uses SLR because the construction is
+short enough to read and because the GLR driver does not require
+determinism.
+
+Scannerless matching has its own cost. At each position the driver runs
+every non-ignored terminal's DFA and records every accepting length.
+For a grammar with many keywords, this is more work than a scanner's
+single longest-match pass. The compensation is that lexical ambiguity is
+available to the grammar: \texttt{"if"} and an identifier can both match
+the same bytes, and the parser decides which one the production needs.
+A host that wants scanner performance can add a tokenization pass, as
+the scanner example does, and then use a grammar over token terminals.
+
+The error message is a byte offset, not a list of expected tokens. A
+production parser would compute the expected set from the action table
+and the live states, and would attach source spans to the forest leaves.
+Aurocks leaves that to the host because the right wording depends on the
+language and on the user interface.
+
+\section{Extensions Worth Building Next}
+
+The first extension is a precedence and associativity declaration that
+filters forest alternatives. It would not change the recognizer; it
+would rank the alternatives before evaluation. The second is a canonical
+LR(1) or LALR(1) table builder, which would reduce the number of
+conflicts and make the generated table closer to a conventional parser
+generator. The third is an incremental mode: a host edits a region,
+reuses the unaffected forest nodes, and reruns the driver from the
+nearest stable position. The fourth is a GLL backend, which would
+replace the LR table with a recursive-descent-style general parser and
+would make the forest construction independent of the LR state
+numbering.
+
+None of these requires changing the grammar language. That is the
+benefit of the separation in \Cref{ch:aurocks-contract}: the grammar
+describes the language, the profile describes the target, and the driver
+describes the recognition strategy. A new strategy can be added as a new
+profile or as a new generator backend without rewriting the grammar
+reader or the DFA compiler.
+
+% Annotated walkthrough
+\section{Read the Test Runner}
+
+The runner is a shell script because the artifacts are files and the
+toolchains are external commands. The important lines are the ones that
+turn a generated parser into an executable observation.
+
+\begin{verbatim}
+"$BIN" -P C -I profiles examples/calc.g -o "$OUT/calc.c"
+"$CC" -std=c11 -Wall -Wextra -I"$OUT" \
+    "$ROOT/drivers/calc_c.c" -o "$OUT/calc_c"
+[ "$("$OUT/calc_c" '1+2*3' | sed -n '1p')" = 7 ] || fail 'C 1+2*3'
+\end{verbatim}
+
+The first line is generation. The second is compilation with the
+generated file on the include path. The third is a value comparison. A
+failure points at the stage: a generation failure leaves no
+\texttt{calc.c}; a compilation failure leaves no \texttt{calc\_c}; a
+value failure leaves the output for inspection. The runner does not
+compare the generated source text, because that would make every
+formatting change a test failure and would obscure the behavioral
+contract.
+
+The ambiguity test uses the same three stages on \texttt{ambig.g}:
+
+\begin{verbatim}
+"$BIN" -P C -I profiles examples/ambig.g -o "$OUT/ambig.c"
+"$CC" -std=c11 -Wall -Wextra -I"$OUT" \
+    "$ROOT/drivers/ambig_c.c" -o "$OUT/ambig_c"
+"$OUT/ambig_c" '1+2*3' | grep -q 'value=9 trees=2 ambiguous=1'
+\end{verbatim}
+
+The expected value 9 is the value of the first alternative, not a claim
+that multiplication should bind tighter. The tree count 2 is the real
+assertion. A future change that ranks alternatives would change the
+value but not the count, and the test would need a new expectation for
+the ranking policy. That is exactly the kind of change the appendix
+wants a reader to notice.

@@ -1,0 +1,153 @@
+\section{Compile Each Terminal Once}
+
+A scannerless parser cannot ask a scanner for the next token. It must be
+able to answer, at any byte position, which terminals match and how far
+each match extends. Aurocks answers that question by compiling every
+terminal regular expression to a deterministic finite automaton. The
+automata are emitted as integer tables; the generated parser needs no
+regular-expression engine at run time.
+
+The dialect is intentionally small. It supports literal bytes,
+\texttt{.}, character classes, negated classes, grouping, alternation,
+and the three standard repetitions. A class may contain ranges and the
+predefined escapes \texttt{\textbackslash d}, \texttt{\textbackslash w},
+and \texttt{\textbackslash s}. Quantifiers are greedy in the usual
+sense, but greediness does not matter for recognition: the driver records
+every accepting length, not just the longest one.
+
+\begin{center}
+\begin{tabular}{lll}
+\hline
+Syntax & Meaning & Example \\
+\hline
+\texttt{abc} & exact bytes & \texttt{/if/} \\
+\texttt{.} & any byte except newline & \texttt{/a.c/} \\
+\texttt{[a-z]} & byte class & \texttt{/[A-Za-z\_]/} \\
+\texttt{[\^{}0-9]} & negated class & \texttt{/[\^{}"]*/} \\
+\texttt{(a|b)} & alternation & \texttt{/(if|else)/} \\
+\texttt{a*} & zero or more & \texttt{/[0-9]*/} \\
+\texttt{a+} & one or more & \texttt{/[0-9]+/} \\
+\texttt{a?} & optional & \texttt{/u?int/} \\
+\texttt{\textbackslash n} & newline byte & \texttt{/\textbackslash n/} \\
+\texttt{\textbackslash xHH} & hexadecimal byte & \texttt{/\textbackslash x7f/} \\
+\hline
+\end{tabular}
+\end{center}
+
+The reader rejects a pattern that matches the empty string. A terminal
+that can match zero bytes would let the GLR driver shift without
+advancing the input position, and the position worklist could loop.
+Layout patterns are rejected for the same reason. An empty alternative
+is a grammar rule, not a terminal; it is handled by the reduction step.
+
+\section{Build a Thompson NFA, Then Determinize}
+
+The compiler first parses the pattern into a small syntax tree. It then
+builds a Thompson NFA: every node has a start state and an end state,
+concatenation links one end to the next start with an epsilon edge,
+alternation adds a new start and end, and repetition adds the usual
+epsilon loops. Character classes become a set of byte edges from one
+start state to one end state.
+
+The NFA is converted to a DFA by subset construction. A DFA state is a
+set of NFA states; the start set is the epsilon closure of the NFA
+start; the transition on a byte is the epsilon closure of all NFA states
+reachable by that byte. A DFA state is accepting when its set contains
+the NFA accept state. Subset construction is exponential in the worst
+case, but the patterns in a programming-language grammar are small and
+the resulting automata are usually linear in the pattern size.
+
+\Cref{fig:visual-492} shows the three forms. The syntax tree is not
+emitted; it exists only inside the generator. The NFA is not emitted
+either. Only the DFA state array, accept flags, and sparse edge lists
+reach the m4 file, where they become target-language integer arrays.
+
+% Explanatory visual
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[tome diagram]
+  \node[tome box] (pat) at (0,0) {\texttt{/[0-9]+/}};
+  \node[tome box dark] (ast) at (2.8,0) {syntax tree};
+  \node[tome box dark] (nfa) at (5.6,0) {NFA};
+  \node[tome box accent] (dfa) at (8.4,0) {DFA tables};
+  \draw[tome arrow] (pat) -- (ast);
+  \draw[tome arrow] (ast) -- (nfa);
+  \draw[tome arrow] (nfa) -- (dfa);
+  \node[below=8mm of nfa, align=center, font=\sffamily\footnotesize]
+    {epsilon edges\\and byte edges};
+  \node[below=8mm of dfa, align=center, font=\sffamily\footnotesize]
+    {start, accept,\\sparse transitions};
+\end{tikzpicture}
+\caption{The generator keeps the syntax tree and NFA private; only DFA
+tables are emitted.}
+\label{fig:visual-492}
+\end{figure}
+
+\section{Record Every Accepting Length}
+
+The generator's \texttt{dfa\_match\_longest} returns the longest match
+for a terminal. The generated parser does not use that function. It
+walks the same DFA from the start state and records \emph{every} state
+whose accept flag is set and whose distance from the start is positive.
+For \texttt{[0-9]+} on \texttt{123}, the accepted lengths are 1, 2, and
+3. The GLR driver may need any of them: a grammar could contain a
+terminal for a single digit and another for a numeral, or a language
+could use a shorter token when the following characters belong to a
+different production.
+
+This is the precise sense in which Aurocks is scannerless. A scanner
+imposes a longest-match or first-match rule before the parser sees the
+input. Aurocks defers that choice to the grammar and the GLR search.
+The optional \texttt{\%ignore} patterns are the exception: they are
+applied greedily at token boundaries, before grammar terminals are
+offered. That is a deliberate scanner-like convenience for layout, not a
+general tokenization policy.
+
+% Annotated walkthrough
+\section{Check the Epsilon Closure}
+
+The epsilon closure is the part of subset construction that is easiest
+to get subtly wrong. The NFA state set is a bitset, but the visited-mark
+array must be indexed by NFA state, not by bitset byte. An early version
+allocated the mark array with the bitset size and then wrote
+\texttt{mark[t]} for an NFA state \texttt{t}. For a three-state NFA the
+bitset needs one byte, so the second and third marks overwrote adjacent
+memory. The visible symptom was bizarre: the digit \texttt{0} reached an
+accepting state while \texttt{1} did not, even though the class treated
+all digits identically.
+
+\begin{verbatim}
+static void epsilon_closure(const Nfa *nfa, unsigned char *set, int nbytes,
+                            int *stack, unsigned char *mark) {
+    (void)nbytes;
+    memset(mark, 0, (size_t)nfa->nstates);
+    int top = 0;
+    for (int i = 0; i < nfa->nstates; ++i) {
+        if (set[i >> 3] & (1u << (i & 7))) {
+            mark[i] = 1;
+            stack[top++] = i;
+        }
+    }
+    while (top) {
+        int s = stack[--top];
+        for (int e = 0; e < nfa->nedges; ++e) {
+            if (nfa->edges[e].from == s && nfa->edges[e].byte < 0) {
+                int t = nfa->edges[e].to;
+                if (!mark[t]) {
+                    mark[t] = 1;
+                    set[t >> 3] |= (unsigned char)(1u << (t & 7));
+                    stack[top++] = t;
+                }
+            }
+        }
+    }
+}
+\end{verbatim}
+
+The function takes both \texttt{nbytes} and \texttt{nfa->nstates} because
+the set and the mark array have different sizes. The \texttt{(void)nbytes}
+is a reminder that the parameter is part of the interface but not the
+loop bound. The stack is sized by the number of NFA states; the mark
+array prevents a state from being pushed twice. The closure mutates the
+caller's set in place, so the caller must pass a scratch buffer that it
+has already filled with the move set.
