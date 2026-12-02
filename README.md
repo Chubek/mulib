@@ -41,6 +41,11 @@ claims. Codec framing is not decoding, a compute adapter is not a native GPU
 backend, and a parser or reference algorithm may implement only a bounded
 subset. See the [media review](manual/media-review.md) and individual manuals.
 
+The bounded scraping extensions and their security and interoperability
+limitations are described in the [scraping integration guide](manual/scrape-kit-integration.md)
+and [implementation ledger](SCRAPING_COMPLETION.md). Run their focused C and C++ tests
+with `make check-scrape-kit`; this is not a browser conformance or security certification.
+
 ## Libraries and language tools
 
 [`library/`](library/) contains separately integrated libraries and runtimes, including

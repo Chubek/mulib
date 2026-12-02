@@ -7,10 +7,172 @@ inspiration:
 - ctl (user-supplied)
 - klib (user-supplied)
 license: MIT
-module_count: 2283
+module_count: 2301
 implemented_module_count: 1557
-bounded_module_count: 726
+bounded_module_count: 744
 modules:
+- name: scrape-documentir
+  header: kernels/mulib-scrape-documentir.h
+  manual: manual/scrape-kit-integration.md
+  implementation: static-inline
+  purpose: Bounded lexical document tree and extraction utilities.
+  dependencies: []
+  status: bounded
+  example: examples/scrape-kit-demo.c
+  test: tests/test-scrape-kit.c
+- name: scrape-fingerprint
+  header: kernels/mulib-scrape-fingerprint.h
+  manual: manual/scrape-kit-integration.md
+  implementation: static-inline
+  purpose: Heuristic document node fingerprints.
+  dependencies: [scrape-documentir]
+  status: bounded
+  example: examples/scrape-kit-demo.c
+  test: tests/test-scrape-kit.c
+- name: scrape-adaptive
+  header: kernels/mulib-scrape-adaptive.h
+  manual: manual/scrape-kit-integration.md
+  implementation: static-inline
+  purpose: Heuristic element relocation with ambiguity detection.
+  dependencies: [scrape-fingerprint]
+  status: bounded
+  example: examples/scrape-kit-demo.c
+  test: tests/test-scrape-kit.c
+- name: scrape-repeated
+  header: kernels/mulib-scrape-repeated.h
+  manual: manual/scrape-kit-integration.md
+  implementation: static-inline
+  purpose: Detect similarly shaped sibling records.
+  dependencies: [scrape-fingerprint]
+  status: bounded
+  example: examples/scrape-kit-demo.c
+  test: tests/test-scrape-kit.c
+- name: scrape-template
+  header: kernels/mulib-scrape-template.h
+  manual: manual/scrape-kit-integration.md
+  implementation: static-inline
+  purpose: Learn positional extraction templates.
+  dependencies: [scrape-repeated]
+  status: bounded
+  example: examples/scrape-kit-demo.c
+  test: tests/test-scrape-kit.c
+- name: scrape-article
+  header: kernels/mulib-scrape-article.h
+  manual: manual/scrape-kit-integration.md
+  implementation: static-inline
+  purpose: Heuristic main-content extraction.
+  dependencies: [scrape-documentir]
+  status: bounded
+  example: examples/scrape-kit-demo.c
+  test: tests/test-scrape-kit.c
+- name: scrape-grid
+  header: kernels/mulib-scrape-grid.h
+  manual: manual/scrape-kit-integration.md
+  implementation: static-inline
+  purpose: Bounded HTML table extraction.
+  dependencies: [scrape-documentir]
+  status: bounded
+  example: examples/scrape-kit-demo.c
+  test: tests/test-scrape-kit.c
+- name: scrape-microdata
+  header: kernels/mulib-scrape-microdata.h
+  manual: manual/scrape-kit-integration.md
+  implementation: static-inline
+  purpose: Extract a bounded subset of Microdata statements.
+  dependencies: [scrape-documentir]
+  status: bounded
+  example: examples/scrape-kit-demo.c
+  test: tests/test-scrape-kit.c
+- name: scrape-rdfa
+  header: kernels/mulib-scrape-rdfa.h
+  manual: manual/scrape-kit-integration.md
+  implementation: static-inline
+  purpose: Extract a bounded subset of RDFa statements.
+  dependencies: [scrape-microdata]
+  status: bounded
+  example: examples/scrape-kit-demo.c
+  test: tests/test-scrape-kit.c
+- name: scrape-pagination
+  header: kernels/mulib-scrape-pagination.h
+  manual: manual/scrape-kit-integration.md
+  implementation: static-inline
+  purpose: Pagination URL discovery and bounded visit tracking.
+  dependencies: [scrape-documentir]
+  status: bounded
+  example: examples/scrape-kit-demo.c
+  test: tests/test-scrape-kit.c
+- name: scrape-monitor
+  header: kernels/mulib-scrape-monitor.h
+  manual: manual/scrape-kit-integration.md
+  implementation: static-inline
+  purpose: Snapshot and normalized text change detection.
+  dependencies: [scrape-documentir]
+  status: bounded
+  example: examples/scrape-kit-demo.c
+  test: tests/test-scrape-kit.c
+- name: scrape-provenance
+  header: kernels/mulib-scrape-provenance.h
+  manual: manual/scrape-kit-integration.md
+  implementation: static-inline
+  purpose: Content digests and extraction lineage.
+  dependencies: []
+  status: bounded
+  example: examples/scrape-kit-demo.c
+  test: tests/test-scrape-kit.c
+- name: scrape-validate
+  header: kernels/mulib-scrape-validate.h
+  manual: manual/scrape-kit-integration.md
+  implementation: static-inline
+  purpose: Validate bounded typed fields and source evidence.
+  dependencies: [scrape-provenance]
+  status: bounded
+  example: examples/scrape-kit-demo.c
+  test: tests/test-scrape-kit.c
+- name: scrape-pipeline
+  header: kernels/mulib-scrape-pipeline.h
+  manual: manual/scrape-kit-integration.md
+  implementation: static-inline
+  purpose: Sequential extraction stages.
+  dependencies: [scrape-documentir]
+  status: bounded
+  example: examples/scrape-kit-demo.c
+  test: tests/test-scrape-kit.c
+- name: scrape-engine
+  header: kernels/mulib-scrape-engine.h
+  manual: manual/scrape-kit-integration.md
+  implementation: static-inline
+  purpose: Host-authorized retrieval and extraction pipeline.
+  dependencies: [scrape-pipeline]
+  status: bounded
+  example: examples/scrape-kit-demo.c
+  test: tests/test-scrape-kit.c
+- name: scrape-federated
+  header: kernels/mulib-scrape-federated.h
+  manual: manual/scrape-kit-integration.md
+  implementation: static-inline
+  purpose: Bounded concurrent provider result aggregation.
+  dependencies: []
+  status: bounded
+  example: examples/scrape-kit-demo.c
+  test: tests/test-scrape-kit.c
+- name: crawl-scheduler
+  header: kernels/mulib-crawl-scheduler.h
+  manual: manual/scrape-kit-integration.md
+  implementation: static-inline
+  purpose: Host-aware lease-based crawl scheduling.
+  dependencies: []
+  status: bounded
+  example: examples/scrape-kit-demo.c
+  test: tests/test-scrape-kit.c
+- name: crawl-persistence
+  header: kernels/mulib-crawl-persistence.h
+  manual: manual/scrape-kit-integration.md
+  implementation: static-inline
+  purpose: Checksummed crawl scheduler snapshots.
+  dependencies: [crawl-scheduler, scrape-provenance]
+  status: bounded
+  example: examples/scrape-kit-demo.c
+  test: tests/test-scrape-kit.c
 - name: container-core
   header: kernels/mulib-container-core.h
   manual: manual/mulib-container-core.md

@@ -322,6 +322,8 @@
     "mulib-countmin.h",
     "mulib-cowb+tree.h",
     "mulib-cpio.h",
+    "mulib-crawl-persistence.h",
+    "mulib-crawl-scheduler.h",
     "mulib-crawlarchive.h",
     "mulib-crawler.h",
     "mulib-crawlqueue.h",
@@ -1686,11 +1688,27 @@
     "mulib-scanvec.h",
     "mulib-schedutils.h",
     "mulib-schemaorg.h",
+    "mulib-scrape-adaptive.h",
+    "mulib-scrape-article.h",
+    "mulib-scrape-documentir.h",
+    "mulib-scrape-engine.h",
+    "mulib-scrape-federated.h",
+    "mulib-scrape-fingerprint.h",
+    "mulib-scrape-grid.h",
     "mulib-scrape-metadata.h",
+    "mulib-scrape-microdata.h",
+    "mulib-scrape-monitor.h",
+    "mulib-scrape-pagination.h",
+    "mulib-scrape-pipeline.h",
+    "mulib-scrape-provenance.h",
+    "mulib-scrape-rdfa.h",
     "mulib-scrape-readable.h",
+    "mulib-scrape-repeated.h",
     "mulib-scrape-rule.h",
     "mulib-scrape-schema.h",
     "mulib-scrape-table.h",
+    "mulib-scrape-template.h",
+    "mulib-scrape-validate.h",
     "mulib-scrape.h",
     "mulib-search-query.h",
     "mulib-search-rank.h",
@@ -2285,9 +2303,9 @@
     "mulib-zstd.h",
     "mune-opencode-client.h"
   ],
-  "libraries": 2284,
+  "libraries": 2302,
   "functions": 5373,
-  "declared_functions": 8123,
+  "declared_functions": 8176,
   "types": 8927,
   "constants": 2802,
   "preprocessor_only": [
@@ -2307,7 +2325,7 @@
     "MULIB_XATOMIC_DECLARE_",
     "MULIB_XATOMIC_INIT"
   ],
-  "fingerprint": "f04a69b27ef03a88c4d6d170bab37cb1771bb6942d87f4bad1b319e565b38e01",
+  "fingerprint": "2e8fe9019dc34accd3f6209d0f663d6d91bef3166ed7000592d7785459d83250",
   "legacy_policy": "5578c74ed2bf38f77c407c314604470e4f9428d1a40a4022a2821f3421d36902",
   "modules": {
     "2dgeom": {
@@ -6927,6 +6945,33 @@
         "mulib_cpio_record_size",
         "mulib_cpio_sum",
         "mulib_cpio_writer_init"
+      ]
+    },
+    "crawl-persistence": {
+      "header": "mulib-crawl-persistence.h",
+      "profile": "discovery-only",
+      "functions": [],
+      "declarations": [
+        "mulib_crawl_persistence_decode",
+        "mulib_crawl_persistence_encode",
+        "mulib_crawl_persistence_read",
+        "mulib_crawl_persistence_write"
+      ]
+    },
+    "crawl-scheduler": {
+      "header": "mulib-crawl-scheduler.h",
+      "profile": "discovery-only",
+      "functions": [],
+      "declarations": [
+        "mulib_crawl_lease_free",
+        "mulib_crawl_scheduler_create",
+        "mulib_crawl_scheduler_destroy",
+        "mulib_crawl_scheduler_enqueue",
+        "mulib_crawl_scheduler_finish",
+        "mulib_crawl_scheduler_free",
+        "mulib_crawl_scheduler_init",
+        "mulib_crawl_scheduler_inspect",
+        "mulib_crawl_scheduler_take"
       ]
     },
     "crawlarchive": {
@@ -24740,6 +24785,76 @@
         "mulib_scrape_text"
       ]
     },
+    "scrape-adaptive": {
+      "header": "mulib-scrape-adaptive.h",
+      "profile": "discovery-only",
+      "functions": [],
+      "declarations": [
+        "mulib_scrape_adaptive_find"
+      ]
+    },
+    "scrape-article": {
+      "header": "mulib-scrape-article.h",
+      "profile": "discovery-only",
+      "functions": [],
+      "declarations": [
+        "mulib_scrape_article_extract"
+      ]
+    },
+    "scrape-documentir": {
+      "header": "mulib-scrape-documentir.h",
+      "profile": "discovery-only",
+      "functions": [],
+      "declarations": [
+        "mulib_scrape_ir_attr_find",
+        "mulib_scrape_ir_attr_get",
+        "mulib_scrape_ir_free",
+        "mulib_scrape_ir_json",
+        "mulib_scrape_ir_match",
+        "mulib_scrape_ir_parse",
+        "mulib_scrape_ir_tag",
+        "mulib_scrape_ir_text",
+        "mulib_scrape_ir_view"
+      ]
+    },
+    "scrape-engine": {
+      "header": "mulib-scrape-engine.h",
+      "profile": "discovery-only",
+      "functions": [],
+      "declarations": [
+        "mulib_scrape_engine_run",
+        "mulib_scrape_engine_run_ex"
+      ]
+    },
+    "scrape-federated": {
+      "header": "mulib-scrape-federated.h",
+      "profile": "discovery-only",
+      "functions": [],
+      "declarations": [
+        "mulib_scrape_federated_add",
+        "mulib_scrape_federated_free",
+        "mulib_scrape_federated_run"
+      ]
+    },
+    "scrape-fingerprint": {
+      "header": "mulib-scrape-fingerprint.h",
+      "profile": "discovery-only",
+      "functions": [],
+      "declarations": [
+        "mulib_scrape_fingerprint_make",
+        "mulib_scrape_fingerprint_similarity"
+      ]
+    },
+    "scrape-grid": {
+      "header": "mulib-scrape-grid.h",
+      "profile": "discovery-only",
+      "functions": [],
+      "declarations": [
+        "mulib_scrape_grid_csv",
+        "mulib_scrape_grid_extract",
+        "mulib_scrape_grid_free"
+      ]
+    },
     "scrape-metadata": {
       "header": "mulib-scrape-metadata.h",
       "profile": "legacy-raw",
@@ -24750,6 +24865,61 @@
         "mulib_scrape_metadata_get"
       ]
     },
+    "scrape-microdata": {
+      "header": "mulib-scrape-microdata.h",
+      "profile": "discovery-only",
+      "functions": [],
+      "declarations": [
+        "mulib_scrape_microdata_extract"
+      ]
+    },
+    "scrape-monitor": {
+      "header": "mulib-scrape-monitor.h",
+      "profile": "discovery-only",
+      "functions": [],
+      "declarations": [
+        "mulib_scrape_monitor_document",
+        "mulib_scrape_monitor_free",
+        "mulib_scrape_monitor_update"
+      ]
+    },
+    "scrape-pagination": {
+      "header": "mulib-scrape-pagination.h",
+      "profile": "discovery-only",
+      "functions": [],
+      "declarations": [
+        "mulib_scrape_pagination_free",
+        "mulib_scrape_pagination_next",
+        "mulib_scrape_pagination_scroll",
+        "mulib_scrape_pagination_visit"
+      ]
+    },
+    "scrape-pipeline": {
+      "header": "mulib-scrape-pipeline.h",
+      "profile": "discovery-only",
+      "functions": [],
+      "declarations": [
+        "mulib_scrape_pipeline_run"
+      ]
+    },
+    "scrape-provenance": {
+      "header": "mulib-scrape-provenance.h",
+      "profile": "discovery-only",
+      "functions": [],
+      "declarations": [
+        "mulib_scrape_provenance_make",
+        "mulib_scrape_provenance_verify",
+        "mulib_scrape_sha256"
+      ]
+    },
+    "scrape-rdfa": {
+      "header": "mulib-scrape-rdfa.h",
+      "profile": "discovery-only",
+      "functions": [],
+      "declarations": [
+        "mulib_scrape_rdfa_extract"
+      ]
+    },
     "scrape-readable": {
       "header": "mulib-scrape-readable.h",
       "profile": "legacy-raw",
@@ -24758,6 +24928,15 @@
       ],
       "declarations": [
         "mulib_scrape_readable"
+      ]
+    },
+    "scrape-repeated": {
+      "header": "mulib-scrape-repeated.h",
+      "profile": "discovery-only",
+      "functions": [],
+      "declarations": [
+        "mulib_scrape_repeated_find",
+        "mulib_scrape_repeated_members"
       ]
     },
     "scrape-rule": {
@@ -24796,6 +24975,24 @@
       ],
       "declarations": [
         "mulib_scrape_table_cells"
+      ]
+    },
+    "scrape-template": {
+      "header": "mulib-scrape-template.h",
+      "profile": "discovery-only",
+      "functions": [],
+      "declarations": [
+        "mulib_scrape_template_extract",
+        "mulib_scrape_template_free",
+        "mulib_scrape_template_learn"
+      ]
+    },
+    "scrape-validate": {
+      "header": "mulib-scrape-validate.h",
+      "profile": "discovery-only",
+      "functions": [],
+      "declarations": [
+        "mulib_scrape_validate_fields"
       ]
     },
     "search": {
@@ -32970,7 +33167,7 @@
     }
   },
   "artifacts": {
-    "Generated.inc": "be973dabc72d044a566c8b00b3d794518d985e8eea38daf5dd65af5398edc663",
+    "Generated.inc": "4bc9ad252b2008f0a3f03c9498035db397c7fd248345f7054ecc083c33dca0ad",
     "Implementation.c": "e8d42736b8b9c6ec9823eef57b1a916f5107ecfb13ff7a33e58863d1ab0425a7"
   }
 }
