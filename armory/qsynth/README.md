@@ -14,7 +14,7 @@ arithmetic, bit, fixed-point, encoding, and application forms on that base.
 
 ## Build
 
-From the armory root, use a C compiler, Make, and an s7 source checkout
+From the armory root, use C and C++20 compilers, Make, and an s7 source checkout
 containing `s7.c` and `s7.h`. The build defaults to `S7/`; if it is absent, the
 version used for this appendix can be obtained with:
 
@@ -66,12 +66,65 @@ s7-run qsynth/cli.scm generate LANGUAGE
 s7-run qsynth/cli.scm {residual|bytecode|c} COMPILER PROGRAM [STATIC]
 s7-run qsynth/cli.scm asm TARGET COMPILER PROGRAM [STATIC]
 s7-run qsynth/cli.scm run COMPILER PROGRAM STATIC INPUTS
+s7-run qsynth/cli.scm rewrite PROGRAM RULES
 s7-run qsynth/cli.scm targets
 ```
 
 `TARGET` is `amd64`, `arm64`, or `rv64`. `generate` expands `(use ...)` library
 clauses before writing a self-contained compiler module; the generated module
 does not read the standard library at run time.
+
+## Compile-time S-expressions and meta operations
+
+The s7 runner links `Armory.hpp` and provides host-side compile-time services
+in `stdlib/sexp.scm` and `stdlib/meta.scm`. The CLI loads both. They are Scheme
+procedures, **not** `(use ...)` word libraries: qsynth programs themselves
+have only 16-bit word values and cannot hold strings or ASTs. Scripts using the
+runner can load `qsynth.scm`, `stdlib/sexp.scm` and `stdlib/meta.scm` directly.
+The interfaces take and return strings in Armory's S-expression syntax, not
+arbitrary Scheme reader syntax. `sexp-parse` parses exactly one expression;
+`meta-node` builds one from a head and child expression strings, and
+`sexp-match` / `meta-match` return `#f` or a list of variable bindings as text.
+Unquoted atoms beginning with `?` are pattern variables. Repeated variables
+must match equal expressions.
+
+`meta-rewrite` applies the first matching rule at each node in one bottom-up
+pass. Rules are concatenated expressions such as `(= (add ?x 0) ?x)`; they
+are directed, and a RHS variable must occur on the left. `meta-saturate`
+uses Armory's bounded e-graph and returns `(STOP EXTRACTED)` as text. Stop is
+`saturated`, `iteration-limit`, `node-limit`, or `match-limit`; the extracted
+term is a minimum-node representative of the graph actually built. Equality
+rules are applied left to right, merging each instantiated RHS with the LHS;
+add a reverse rule if reverse matching is needed. The default limits are 30
+iterations, 100000 nodes, and 100000 matches.
+
+`meta-rewrite-program` rewrites a qsynth program's expression while preserving
+its parameter list. It checks conversion through the two readers and rejects
+expressions that do not round-trip. The CLI exposes this operation:
+
+```sh
+printf '%s\n' '(= (add ?x 0) ?x)' > build/qsynth/rules.sexpr
+q rewrite qsynth/examples/fade.qs build/qsynth/rules.sexpr > build/qsynth/fade-rewritten.qs
+```
+
+Rules are trusted: neither interface proves equivalence, respects lexical
+binding automatically, nor avoids variable capture. Use only rules valid for
+the target language, its word arithmetic and evaluation semantics. The
+rewritten program is still checked during normal resolution. Rewriting is
+opt-in and is not automatically applied to generated compilers.
+
+`meta-select` accepts six strings: target, value class (`w`, `l`, `s`, `d`),
+root expression, a list of input expressions, a list of instruction tiles,
+and optionally a string of e-graph rewrite rules. A tile has the form
+`(pattern operation (variable ...) positive-cost)`. It saturates first, then
+uses Armory's catalog selector to cover the graph with homogeneous register
+operations. The result is text `(STOP COST ROOT (INPUT-ID ...) ((RESULT OPERATION (SOURCE ...)) ...))`.
+Input IDs are in the order supplied; all numeric IDs identify e-classes, not
+register assignments. This is a selection plan, not emitted assembly:
+it does not allocate registers or replace qsynth's existing assembly backend.
+The selector requires representable, positive-cost tiles, and its cost model
+sums tree-cover costs even where emitted dependencies are shared. WebAssembly
+has no register tiles and is not a target for this selector.
 
 ## Word semantics
 
@@ -186,6 +239,8 @@ targets.
 | `instr.scm` | Parser and selector for the `armory/instr` operation catalogs |
 | `asm.scm` | amd64, arm64, and rv64 assembly emission |
 | `libraries.scm` | `(use ...)` resolution and dependency ordering |
-| `stdlib/*.lang` | The 20 standard-library modules |
+| `stdlib/*.lang` | The 20 word-language standard-library modules |
+| `stdlib/sexp.scm`, `stdlib/meta.scm` | Host-side parsing, AST, rewriting and selection interfaces |
+| `native.cpp` | s7 bindings to Armory S-expressions, e-graphs and instruction selection |
 | `cli.scm` | Command-line entry point |
 | `checks.scm`, `check.sh` | VM, library, C, and assembly checks |

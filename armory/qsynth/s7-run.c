@@ -1,6 +1,8 @@
 #include <stdio.h>
 #include "s7.h"
 
+void qs_register_armory(s7_scheme *s7);
+
 int main(int argc, char **argv)
 {
     if (argc < 2) {
@@ -9,6 +11,7 @@ int main(int argc, char **argv)
     }
 
     s7_scheme *s7 = s7_init();
+    qs_register_armory(s7);
     s7_define_variable(s7, "*script-file*", s7_make_string(s7, argv[1]));
     s7_pointer args = s7_make_vector(s7, argc - 2);
     s7_define_variable(s7, "*script-arguments*", args);

@@ -83,6 +83,34 @@ def check(arch, count, ops, original, digest):
     print(arch, count, "machine records,", ops, "templates OK")
 
 
+def check_wasm():
+    source = (ROOT.parent.parent / "library/archml/wasm.am").read_text()
+    records = {}
+    for match in re.finditer(r'^  \(instruction ([^\s]+)\n(.*?)(?=^  \(instruction |^  \(exception )',
+                             source, re.M | re.S):
+        name, body = match.groups()
+        def field(pattern):
+            value = re.search(pattern, body)
+            assert value, name
+            return value.group(1)
+        records[name] = (field(r'\(encoding \(base "([0-9a-f]+)"\)'),
+                         field(r'\(assembly "([^"]+)"\)'),
+                         field(r'\(pcode (\([^\n]+\))\)'),
+                         field(r'\(constraints "([^"]+)"\)'))
+    _, catalog = (ROOT / 'wasm.isa').read_text().split(MARK)
+    rows = [json.loads(line[8:]) for line in catalog.splitlines()
+            if line.startswith('machine ')]
+    assert len(rows) == len(records) == 36
+    assert len({row['id'] for row in rows}) == len(rows)
+    for row in rows:
+        assert (row['encoding'], row['inst'], row['pcode'], row['constraints']) == records[row['id']]
+        if row['id'].endswith('const-sleb7'):
+            assert row['immediate'] == dict(name='value', bits=7, signed=True,
+                                             min='-64', max=63, bit_offset=8)
+    print('wasm', len(rows), 'machine records match ArchML')
+
+
 if __name__ == "__main__":
     for arch, args in EXPECTED.items():
         check(arch, *args)
+    check_wasm()

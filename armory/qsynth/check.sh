@@ -20,6 +20,15 @@ qsynth generate "$example/fade.lang" > "$work/fade-compiler.scm"
 qsynth run "$work/fade-compiler.scm" "$example/fade.qs" - \
     "$example/fade.inputs.scm" > "$work/fade.out"
 test "$(cat "$work/fade.out")" = 127
+# Rewrite source before normal compilation; compare behavior on a dynamic input.
+printf '%s\n' '(program (x) (add x 0))' > "$work/rewrite.qs"
+printf '%s\n' '(= (add ?x 0) ?x)' > "$work/rewrite.rules"
+qsynth rewrite "$work/rewrite.qs" "$work/rewrite.rules" > "$work/rewritten.qs"
+test "$(cat "$work/rewritten.qs")" = '(program (x) x)'
+printf '%s\n' '(123)' > "$work/rewrite.inputs"
+qsynth run "$work/fade-compiler.scm" "$work/rewrite.qs" - "$work/rewrite.inputs" > "$work/original.out"
+qsynth run "$work/fade-compiler.scm" "$work/rewritten.qs" - "$work/rewrite.inputs" > "$work/rewritten.out"
+cmp "$work/original.out" "$work/rewritten.out"
 qsynth bytecode "$work/compiler.scm" "$example/pricing.qs" "$example/static.scm" \
     > "$work/bytecode.scm"
 grep -q '(halt)' "$work/bytecode.scm"

@@ -13906,7 +13906,7 @@ inline Catalog loadFile(const fs::path& path) {
             parseLine(db,section,bank,op,line);
         }
         require(!input.bad() && section.empty() && !db.arch.empty() &&
-                !db.operations.empty() && !db.machines.empty(),"incomplete catalog");
+                (db.arch=="wasm" || !db.operations.empty()) && !db.machines.empty(),"incomplete catalog");
     } catch(const std::exception& e) {
         throw std::runtime_error(db.path+":"+std::to_string(n)+": "+e.what());
     }
@@ -13914,7 +13914,7 @@ inline Catalog loadFile(const fs::path& path) {
 }
 
 inline Catalog load(string arch, fs::path directory={}) {
-    require(arch=="amd64" || arch=="arm64" || arch=="rv64","unknown ISA target");
+    require(arch=="amd64" || arch=="arm64" || arch=="rv64" || arch=="wasm","unknown ISA target");
     if(directory.empty())
         if(auto env=std::getenv("ARMORY_ISA_DIR")) directory=env;
     List<fs::path> roots{directory};

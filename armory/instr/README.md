@@ -44,8 +44,9 @@ templates. Variants stay in file order and string escapes remain intact.
 
 ## Architecture profiles
 
-Each file starts with a little-endian 64-bit target and one named calling
-convention. Address size describes pointer storage. Implemented virtual and
+The native catalogs start with a little-endian 64-bit target and one named calling
+convention. `wasm.isa` instead describes a wasm32 typed stack machine; it has
+no register bank, calling convention, or QBE operation templates. Address size describes pointer storage. Implemented virtual and
 physical address widths depend on the processor and translation regime.
 Instruction alignment and ABI stack alignment are separate quantities.
 
@@ -91,6 +92,7 @@ data retains upstream aliases, overlaps and optional extensions.
 | AMD64 | 68 | All 4,690 iced instruction codes marked for 64-bit mode, excluding non-instructions |
 | ARM64 | 79 | All 3,585 AsmJit AArch64 and supplementary SME records |
 | RV64 | 80 | 871 primary entries, 148 pseudo-ops and 139 imports from top-level rv_* and rv64_* files |
+| WebAssembly | 0 | 36 selected forms from `library/archml/wasm.am` |
 
 - [iced](https://github.com/icedland/iced) supplies Intel-style operand forms
   in `inst`, opcode notation in `op`, encoding family, feature labels and
@@ -106,6 +108,13 @@ data retains upstream aliases, overlaps and optional extensions.
   bits. Field ranges are inclusive. Apply `equal` constraints where present.
   `base` identifies a pseudo-op's parent and `imports` references an existing
   definition. RV32-only files and the unratified directory are excluded.
+
+The WebAssembly records preserve the source's opcode bytes, pcode, and
+constraints. Integer constants are restricted to one-byte signed LEB128
+values (-64 through 63); `encoding` contains the base bytes, and the
+`immediate` field specifies the variable bits. This is not a full Wasm
+encoder or module validator. In particular, shifts mask their counts, unlike
+qsynth's 16-bit word shifts. No qsynth WebAssembly backend is provided.
 
 The catalogs extend beyond the baseline profiles. They do not establish that
 all extensions coexist or cover every ISA revision, reserved encoding, system

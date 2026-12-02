@@ -1,6 +1,10 @@
 module test_isa;
 import Armory;
 unittest {
+    auto wasm = ISA.load("wasm");
+    assert(wasm.machines.length == 36 && wasm.operations.length == 0);
+    assert(wasm.machines[wasm.byMnemonic["i32.add"][0]]["encoding"].str == "6a");
+    assert(wasm.byMnemonic["i64.const"].length == 1);
     foreach (target; ["amd64","arm64","rv64"]) {
         auto db = ISA.load(target);
         import std.exception : assertThrown;

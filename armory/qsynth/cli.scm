@@ -3,6 +3,8 @@
 (load "qsynth/backends.scm")
 (load "qsynth/instr.scm")
 (load "qsynth/asm.scm")
+(load "qsynth/stdlib/sexp.scm")
+(load "qsynth/stdlib/meta.scm")
 
 (define (qs-read-one path)
   (with-input-from-file
@@ -30,6 +32,7 @@
                 "   or: s7-run qsynth/cli.scm {residual|bytecode|c} COMPILER PROGRAM [STATIC]\n"
                 "   or: s7-run qsynth/cli.scm asm TARGET COMPILER PROGRAM [STATIC]\n"
                 "   or: s7-run qsynth/cli.scm run COMPILER PROGRAM STATIC INPUTS\n"
+                "   or: s7-run qsynth/cli.scm rewrite PROGRAM RULES\n"
                 "   or: s7-run qsynth/cli.scm targets\n"
                 "TARGET is one of amd64, arm64, or rv64.\n"
                 "Use - for STATIC when there are no static bindings.")))
@@ -39,6 +42,12 @@
         ((generate)
          (qs-require (= argc 2) usage)
          (qs-generate (qs-read-one (cadr arguments)) (current-output-port)))
+        ((rewrite)
+         (qs-require (= argc 3) usage)
+         (let ((rules (apply string-append
+                             (map (lambda (line) (string-append line "\n"))
+                                  (qs-read-lines (caddr arguments))))))
+           (qs-print (meta-rewrite-program (qs-read-one (cadr arguments)) rules))))
         ((targets)
          (qs-require (= argc 1) usage)
          (for-each (lambda (target) (display target) (newline))

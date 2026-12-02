@@ -2,6 +2,10 @@
 #include <cassert>
 int main() {
     using namespace armory::isa;
+    auto wasm=load("wasm");
+    assert(wasm.machines.size()==36 && wasm.operations.empty());
+    assert(wasm.machines[wasm.byMnemonic.at("i32.add")[0]]["encoding"].scalar=="6a");
+    assert(wasm.byMnemonic.at("i64.const").size()==1);
     for (string target : {"amd64","arm64","rv64"}) {
         auto db=load(target);
         armory::EGraph g;

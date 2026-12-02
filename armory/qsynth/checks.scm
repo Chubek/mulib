@@ -1,6 +1,8 @@
 (load "qsynth/qsynth.scm")
 (load "qsynth/backends.scm")
 (load "qsynth/libraries.scm")
+(load "qsynth/stdlib/sexp.scm")
+(load "qsynth/stdlib/meta.scm")
 
 (define (script-main arguments)
   (let* ((compile-word
@@ -65,6 +67,25 @@
         (qs-run (qs-bytecode
                  (compiler (list 'program '() expression) '()))
                 '())))
+
+    ;; Armory services work on compile-time S-expression text.
+    (expect (sexp-parse " (add x 0) ; comment\n") "(add x 0)")
+    (expect (meta-node "add" "x" "0") "(add x 0)")
+    (expect (meta-match "(add ?x ?x)" "(add a b)") "#f")
+    (expect (meta-match "(add ?x ?x)" "(add a a)") "((?x a))")
+    (expect (meta-rewrite "(add (add x 0) 0)" "(= (add ?x 0) ?x)") "x")
+    (expect (meta-saturate "(add x 0)" "(= (add ?x 0) ?x)") "(saturated x)")
+    (expect (meta-rewrite-program '(program (x) (add x 0))
+                                  "(= (add ?x 0) ?x)") '(program (x) x))
+    (expect (meta-select "rv64" "l" "(add x y)" "(x y)"
+                         "(((add ?a ?b) add (?a ?b) 1))")
+            "(saturated 1 2 (0 1 ) ((2 add (0 1 ))))")
+    (expect (meta-select "rv64" "l" "(twice x)" "(x)"
+                         "(((add ?a ?a) add (?a ?a) 1))"
+                         "(= (twice ?x) (add ?x ?x))")
+            "(saturated 1 1 (0 ) ((1 add (0 0 ))))")
+    (reject (lambda () (sexp-parse "(unclosed")))
+    (reject (lambda () (meta-rewrite "x" "(= ?x ?unbound)")))
 
     (for-each
      (lambda (unit)

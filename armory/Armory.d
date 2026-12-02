@@ -5369,7 +5369,7 @@ struct ISA
                 parseLine(db, section, bank, op, line);
             }
             require(section == "" && db.arch.length > 0 &&
-                    db.operations.length > 0 && db.machines.length > 0, "incomplete catalog");
+                    (db.arch == "wasm" || db.operations.length > 0) && db.machines.length > 0, "incomplete catalog");
         } catch (Exception e) {
             throw new Exception(db.path ~ ":" ~ to!string(n) ~ ": " ~ e.msg);
         }
@@ -5380,7 +5380,7 @@ struct ISA
         import std.file : exists, isFile;
         import std.path : dirName, buildPath;
         import std.process : environment;
-        require(arch == "amd64" || arch == "arm64" || arch == "rv64", "unknown ISA target");
+        require(arch == "amd64" || arch == "arm64" || arch == "rv64" || arch == "wasm", "unknown ISA target");
         if (!directory.length) directory = environment.get("ARMORY_ISA_DIR", "");
         auto roots = directory.length ? [directory] :
             [buildPath(dirName(__FILE_FULL_PATH__), "instr"), "armory/instr", "instr"];
