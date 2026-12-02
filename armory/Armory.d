@@ -5393,4 +5393,96 @@ struct ISA
         }
         throw new Exception("cannot find " ~ arch ~ ".isa; set ARMORY_ISA_DIR");
     }
+
+    static struct SelectionRule {
+        string pattern, operation;
+        string[] arguments;
+        size_t cost = 1;
+    }
+    static struct Instruction {
+        EClassId result;
+        size_t operation;
+        EClassId[] sources;
+    }
+    static struct Selection {
+        EClassId root;
+        size_t cost;
+        Instruction[] instructions;
+    }
+
+    // Cover a rebuilt (optionally saturated) graph with homogeneous register tiles.
+    static Selection selectInstructions(ref Catalog db, EGraph graph, EClassId root,
+        string cls, EClassId[] inputs, SelectionRule[] rules) {
+        import std.algorithm : canFind, sort;
+        require(cls=="w" || cls=="l" || cls=="s" || cls=="d", "unknown value class");
+        string bank = cls=="w" || cls=="l" ? "GPR" : "FPR";
+        graph.rebuild();
+        root = graph.find(root);
+        size_t[EClassId] costs, choices;
+        foreach (id; inputs) costs[graph.find(id)] = 0;
+
+        static struct Tile { Instruction inst; size_t cost; }
+        Tile[] tiles;
+        foreach (rule; rules) {
+            auto index = selectOperation(db, rule.operation, cls);
+            auto operands = db.operations[index].operands;
+            size_t destinations;
+            foreach (arg; operands) {
+                if (arg.role=="rd") ++destinations;
+                require(arg.kind=="reg" && canFind(arg.banks, bank), "incompatible register operand");
+            }
+            require(destinations==1 && operands.length-1==rule.arguments.length, "invalid tile signature");
+            auto pattern = parse_sexpr(rule.pattern);
+            bool[string] vars, args;
+            validateETerm(pattern, vars);
+            require(rule.cost > 0 && !is_pattern_variable(pattern), "invalid tile cost or pattern");
+            foreach (name; rule.arguments) args[name] = true;
+            require(vars == args, "tile variables and arguments differ");
+            foreach (m; graph.matches(pattern, size_t.max)) {
+                auto inst = Instruction(m.root,index);
+                foreach (name; rule.arguments) inst.sources ~= m.bindings[name];
+                tiles ~= Tile(inst,rule.cost);
+            }
+        }
+
+        // Strict improvements and positive costs exclude cyclic winning covers.
+        bool changed;
+        do {
+            changed = false;
+            foreach (i,tile; tiles) {
+                size_t total = tile.cost;
+                bool ready = true;
+                foreach (source; tile.inst.sources) {
+                    auto price = source in costs;
+                    if (price is null || *price > size_t.max-total) {
+                        ready = false;
+                        break;
+                    }
+                    total += *price;
+                }
+                auto id = tile.inst.result;
+                if (ready && (id !in costs || total < costs[id])) {
+                    costs[id] = total;
+                    choices[id] = i;
+                    changed = true;
+                }
+            }
+        } while (changed);
+        require((root in costs) !is null, "no representable instruction cover");
+        auto plan = Selection(root,costs[root]);
+        EClassId[] pending = [root];
+        while (pending.length) {
+            auto id = pending[$-1];
+            pending.length -= 1;
+            if (id !in choices) continue;
+            auto inst = tiles[choices[id]].inst;
+            choices.remove(id);
+            plan.instructions ~= inst;
+            pending ~= inst.sources;
+        }
+        // Every dependency has strictly lower cost than its consumer.
+        sort!((a,b) => costs[a.result]==costs[b.result] ? a.result<b.result
+                        : costs[a.result]<costs[b.result])(plan.instructions);
+        return plan;
+    }
 }

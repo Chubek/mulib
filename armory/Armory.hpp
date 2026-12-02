@@ -13928,4 +13928,100 @@ inline Catalog load(string arch, fs::path directory={}) {
     }
     throw std::runtime_error("cannot find "+arch+".isa; set ARMORY_ISA_DIR");
 }
+
+struct SelectionRule {
+    string pattern, operation;
+    std::vector<string> arguments;
+    size_t cost = 1;
+};
+struct Instruction {
+    EClassId result;
+    size_t operation;
+    std::vector<EClassId> sources;
+};
+struct Selection {
+    EClassId root;
+    size_t cost;
+    std::vector<Instruction> instructions;
+};
+
+// Cover a rebuilt (optionally saturated) graph with homogeneous register tiles.
+inline Selection selectInstructions(const Catalog& db, EGraph& graph, EClassId root,
+    string cls, const std::vector<EClassId>& inputs, const std::vector<SelectionRule>& rules) {
+    require(cls=="w" || cls=="l" || cls=="s" || cls=="d", "unknown value class");
+    string bank = cls=="w" || cls=="l" ? "GPR" : "FPR";
+    graph.rebuild();
+    root = graph.find(root);
+    std::unordered_map<EClassId, size_t> costs, choices;
+    for (auto id : inputs) costs[graph.find(id)] = 0;
+
+    struct Tile { Instruction inst; size_t cost; };
+    std::vector<Tile> tiles;
+    constexpr auto maximum = std::numeric_limits<size_t>::max();
+    for (const auto& rule : rules) {
+        auto index = selectOperation(db, rule.operation, cls);
+        const auto& operands = db.operations[index].operands;
+        size_t destinations = 0;
+        for (const auto& arg : operands) {
+            destinations += arg.role == "rd";
+            require(arg.kind=="reg" && std::find(arg.banks.begin(), arg.banks.end(), bank)
+                    != arg.banks.end(), "incompatible register operand");
+        }
+        require(destinations==1 && operands.size()-1==rule.arguments.size(), "invalid tile signature");
+        auto pattern = parse_sexpr(rule.pattern);
+        std::unordered_set<string> vars;
+        validate_eterm(pattern, vars);
+        require(rule.cost > 0 && !is_pattern_variable(pattern), "invalid tile cost or pattern");
+        require(vars == std::unordered_set<string>(rule.arguments.begin(),rule.arguments.end()),
+                "tile variables and arguments differ");
+        for (auto& match : graph.matches(pattern, maximum)) {
+            Instruction inst{match.root,index,{}};
+            for (auto& name : rule.arguments) inst.sources.push_back(match.bindings.at(name));
+            tiles.push_back({std::move(inst),rule.cost});
+        }
+    }
+
+    // Strict improvements and positive costs exclude cyclic winning covers.
+    bool changed;
+    do {
+        changed = false;
+        for (size_t i=0; i<tiles.size(); ++i) {
+            const auto& tile = tiles[i];
+            size_t total = tile.cost;
+            bool ready = true;
+            for (auto id : tile.inst.sources) {
+                auto it = costs.find(id);
+                if (it==costs.end() || it->second > maximum-total) {
+                    ready = false;
+                    break;
+                }
+                total += it->second;
+            }
+            auto id = tile.inst.result;
+            if (ready && (!costs.count(id) || total < costs.at(id))) {
+                costs[id] = total;
+                choices[id] = i;
+                changed = true;
+            }
+        }
+    } while (changed);
+    require(costs.count(root)!=0, "no representable instruction cover");
+    Selection plan{root,costs.at(root),{}};
+    std::vector<EClassId> pending{root};
+    while (!pending.empty()) {
+        auto id = pending.back();
+        pending.pop_back();
+        if (!choices.count(id)) continue;
+        const auto& inst = tiles[choices.at(id)].inst;
+        choices.erase(id);
+        plan.instructions.push_back(inst);
+        pending.insert(pending.end(),inst.sources.begin(),inst.sources.end());
+    }
+    // Every dependency has strictly lower cost than its consumer.
+    std::sort(plan.instructions.begin(),plan.instructions.end(),[&](const auto& a,const auto& b) {
+        return costs.at(a.result)==costs.at(b.result) ? a.result<b.result
+             : costs.at(a.result)<costs.at(b.result);
+    });
+    return plan;
+}
 } // namespace dsl::isa

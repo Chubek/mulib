@@ -168,3 +168,38 @@ From armory, run the loader tests with the following commands.
 g++ -std=c++20 tests/test_isa.cpp -o isa-test && ./isa-test
 dmd -i -main -unittest tests/test_isa.d -of=disa-test && ./disa-test
 ```
+
+## Selecting instructions from an e-graph
+
+Call `graph.saturate` with your equivalences and limits first. Check its stop
+reason if completeness matters. Selection rebuilds congruence and considers
+all matching alternatives currently in the graph, including nested patterns.
+In C++ with `using namespace armory::isa`:
+
+```cpp
+auto db = load("rv64");
+armory::EGraph g;
+auto x = g.add("x"), r = g.add("(double x)");
+g.saturate({armory::sexpr_rule("(= (double ?x) (add ?x ?x))")});
+auto plan = selectInstructions(db, g, r, "l", {x},
+    {{"(add ?a ?b)", "add", {"?a","?b"}, 1}});
+```
+
+D exposes the same interface through `ISA.selectInstructions` and
+`ISA.SelectionRule`. See both `tests/test_isa` files. Inputs are already
+available virtual registers. Supply pure, semantically valid rules and a
+single value class for the whole expression. Each rule names an operation
+resolved by selectOperation. Arguments bind all pattern variables in catalog
+operand order excluding rd. Repeated arguments are allowed. All operands
+must admit the class's register bank. Invalid rules and uncovered roots throw.
+
+The selector enumerates matches without a practical cap. Bound graph growth
+and pattern complexity upstream. Relaxation minimizes additive tree cost
+over representable covers, charging each source occurrence separately.
+Costs must be positive. Overflowing candidates are skipped and ties retain
+the first discovered cover. Shared classes emit once, so this objective
+does not optimize global DAG cost. Instructions are dependency ordered.
+The result and sources are canonical e-class IDs at selection time.
+Index db.operations with instruction.operation for syntax and setup.
+Register allocation, two-address copies, feature checks and encoding remain
+the caller's responsibility.
