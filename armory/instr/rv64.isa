@@ -337,547 +337,547 @@ op add {
     class     = arithmetic;
     encoding  = R_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "add%k %=, %0, %1";
+    syntax    = "add{suffix} {rd}, {rs1}, {rs2}";
 }
 
 op add {
     class     = arithmetic;
     encoding  = R_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "fadd.%k %=, %0, %1";
+    syntax    = "fadd.{suffix} {rd}, {rs1}, {rs2}";
 }
 
 op sub {
     class     = arithmetic;
     encoding  = R_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "sub%k %=, %0, %1";
+    syntax    = "sub{suffix} {rd}, {rs1}, {rs2}";
 }
 
 op sub {
     class     = arithmetic;
     encoding  = R_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "fsub.%k %=, %0, %1";
+    syntax    = "fsub.{suffix} {rd}, {rs1}, {rs2}";
 }
 
 op neg {
     class     = arithmetic;
     encoding  = I_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "neg%k %=, %0";
+    syntax    = "neg{suffix} {rd}, {rs1}";
 }
 
 op neg {
     class     = arithmetic;
     encoding  = I_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "fneg.%k %=, %0";
+    syntax    = "fneg.{suffix} {rd}, {rs1}";
 }
 
 op div {
     class     = arithmetic;
     encoding  = R_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "div%k %=, %0, %1";
+    syntax    = "div{suffix} {rd}, {rs1}, {rs2}";
 }
 
 op div {
     class     = arithmetic;
     encoding  = R_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "fdiv.%k %=, %0, %1";
+    syntax    = "fdiv.{suffix} {rd}, {rs1}, {rs2}";
 }
 
 op rem {
     class     = arithmetic;
     encoding  = R_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "rem%k %=, %0, %1";
+    syntax    = "rem{suffix} {rd}, {rs1}, {rs2}";
 }
 
 op rem {
     class     = arithmetic;
     encoding  = R_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "rem %=, %0, %1";
+    syntax    = "rem {rd}, {rs1}, {rs2}";
 }
 
 op udiv {
     class     = arithmetic;
     encoding  = R_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "divu%k %=, %0, %1";
+    syntax    = "divu{suffix} {rd}, {rs1}, {rs2}";
 }
 
 op urem {
     class     = arithmetic;
     encoding  = R_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "remu%k %=, %0, %1";
+    syntax    = "remu{suffix} {rd}, {rs1}, {rs2}";
 }
 
 op mul {
     class     = arithmetic;
     encoding  = R_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "mul%k %=, %0, %1";
+    syntax    = "mul{suffix} {rd}, {rs1}, {rs2}";
 }
 
 op mul {
     class     = arithmetic;
     encoding  = R_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "fmul.%k %=, %0, %1";
+    syntax    = "fmul.{suffix} {rd}, {rs1}, {rs2}";
 }
 
 op and {
     class     = arithmetic;
     encoding  = R_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "and %=, %0, %1";
+    syntax    = "and {rd}, {rs1}, {rs2}";
 }
 
 op or {
     class     = arithmetic;
     encoding  = R_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "or %=, %0, %1";
+    syntax    = "or {rd}, {rs1}, {rs2}";
 }
 
 op xor {
     class     = arithmetic;
     encoding  = R_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "xor %=, %0, %1";
+    syntax    = "xor {rd}, {rs1}, {rs2}";
 }
 
 op sar {
     class     = arithmetic;
     encoding  = R_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "sra%k %=, %0, %1";
+    syntax    = "sra{suffix} {rd}, {rs1}, {rs2}";
 }
 
 op shr {
     class     = arithmetic;
     encoding  = R_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "srl%k %=, %0, %1";
+    syntax    = "srl{suffix} {rd}, {rs1}, {rs2}";
 }
 
 op shl {
     class     = arithmetic;
     encoding  = R_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "sll%k %=, %0, %1";
+    syntax    = "sll{suffix} {rd}, {rs1}, {rs2}";
 }
 
 op csltl {
     class     = compare;
     encoding  = R_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "slt %=, %0, %1";
+    syntax    = "slt {rd}, {rs1}, {rs2}";
 }
 
 op cultl {
     class     = compare;
     encoding  = R_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "sltu %=, %0, %1";
+    syntax    = "sltu {rd}, {rs1}, {rs2}";
 }
 
 op ceqs {
     class     = arithmetic;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "feq.s %=, %0, %1";
+    syntax    = "feq.s {rd}, {rs1}, {rs2}";
 }
 
 op cges {
     class     = arithmetic;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "fge.s %=, %0, %1";
+    syntax    = "fge.s {rd}, {rs1}, {rs2}";
 }
 
 op cgts {
     class     = arithmetic;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "fgt.s %=, %0, %1";
+    syntax    = "fgt.s {rd}, {rs1}, {rs2}";
 }
 
 op cles {
     class     = arithmetic;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "fle.s %=, %0, %1";
+    syntax    = "fle.s {rd}, {rs1}, {rs2}";
 }
 
 op clts {
     class     = arithmetic;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "flt.s %=, %0, %1";
+    syntax    = "flt.s {rd}, {rs1}, {rs2}";
 }
 
 op ceqd {
     class     = arithmetic;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "feq.d %=, %0, %1";
+    syntax    = "feq.d {rd}, {rs1}, {rs2}";
 }
 
 op cged {
     class     = arithmetic;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "fge.d %=, %0, %1";
+    syntax    = "fge.d {rd}, {rs1}, {rs2}";
 }
 
 op cgtd {
     class     = arithmetic;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "fgt.d %=, %0, %1";
+    syntax    = "fgt.d {rd}, {rs1}, {rs2}";
 }
 
 op cled {
     class     = arithmetic;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "fle.d %=, %0, %1";
+    syntax    = "fle.d {rd}, {rs1}, {rs2}";
 }
 
 op cltd {
     class     = arithmetic;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "flt.d %=, %0, %1";
+    syntax    = "flt.d {rd}, {rs1}, {rs2}";
 }
 
 op storeb {
     class     = store;
     encoding  = S_TYPE;
     operands  = rs1: reg(GPR), rs2: mem(GPR);
-    syntax    = "sb %0, %M1";
+    syntax    = "sb {rs1}, {rs2:mem}";
 }
 
 op storeh {
     class     = store;
     encoding  = S_TYPE;
     operands  = rs1: reg(GPR), rs2: mem(GPR);
-    syntax    = "sh %0, %M1";
+    syntax    = "sh {rs1}, {rs2:mem}";
 }
 
 op storew {
     class     = store;
     encoding  = S_TYPE;
     operands  = rs1: reg(GPR), rs2: mem(GPR);
-    syntax    = "sw %0, %M1";
+    syntax    = "sw {rs1}, {rs2:mem}";
 }
 
 op storel {
     class     = store;
     encoding  = S_TYPE;
     operands  = rs1: reg(GPR), rs2: mem(GPR);
-    syntax    = "sd %0, %M1";
+    syntax    = "sd {rs1}, {rs2:mem}";
 }
 
 op stores {
     class     = store;
     encoding  = F_TYPE_STORE;
     operands  = rs1: reg(GPR), rs2: mem(GPR);
-    syntax    = "fsw %0, %M1";
+    syntax    = "fsw {rs1}, {rs2:mem}";
 }
 
 op stored {
     class     = store;
     encoding  = F_TYPE_STORE;
     operands  = rs1: reg(GPR), rs2: mem(GPR);
-    syntax    = "fsd %0, %M1";
+    syntax    = "fsd {rs1}, {rs2:mem}";
 }
 
 op loadsb {
     class     = load;
     encoding  = I_TYPE_LOAD;
     operands  = rd: reg(GPR), rs1: mem(GPR);
-    syntax    = "lb %=, %M0";
+    syntax    = "lb {rd}, {rs1:mem}";
 }
 
 op loadub {
     class     = load;
     encoding  = I_TYPE_LOAD;
     operands  = rd: reg(GPR), rs1: mem(GPR);
-    syntax    = "lbu %=, %M0";
+    syntax    = "lbu {rd}, {rs1:mem}";
 }
 
 op loadsh {
     class     = load;
     encoding  = I_TYPE_LOAD;
     operands  = rd: reg(GPR), rs1: mem(GPR);
-    syntax    = "lh %=, %M0";
+    syntax    = "lh {rd}, {rs1:mem}";
 }
 
 op loaduh {
     class     = load;
     encoding  = I_TYPE_LOAD;
     operands  = rd: reg(GPR), rs1: mem(GPR);
-    syntax    = "lhu %=, %M0";
+    syntax    = "lhu {rd}, {rs1:mem}";
 }
 
 op loadsw {
     class     = load;
     encoding  = I_TYPE_LOAD;
     operands  = rd: reg(GPR), rs1: mem(GPR);
-    syntax    = "lw %=, %M0";
+    syntax    = "lw {rd}, {rs1:mem}";
 }
 
 op loaduw {
     class     = load;
     encoding  = I_TYPE_LOAD;
     operands  = rd: reg(GPR), rs1: mem(GPR);
-    syntax    = "lw %=, %M0";
+    syntax    = "lw {rd}, {rs1:mem}";
 }
 
 op loaduw {
     class     = load;
     encoding  = I_TYPE_LOAD;
     operands  = rd: reg(GPR), rs1: mem(GPR);
-    syntax    = "lwu %=, %M0";
+    syntax    = "lwu {rd}, {rs1:mem}";
 }
 
 op load {
     class     = load;
     encoding  = I_TYPE_LOAD;
     operands  = rd: reg(GPR), rs1: mem(GPR);
-    syntax    = "lw %=, %M0";
+    syntax    = "lw {rd}, {rs1:mem}";
 }
 
 op load {
     class     = load;
     encoding  = I_TYPE_LOAD;
     operands  = rd: reg(GPR), rs1: mem(GPR);
-    syntax    = "ld %=, %M0";
+    syntax    = "ld {rd}, {rs1:mem}";
 }
 
 op load {
     class     = load;
     encoding  = I_TYPE_LOAD;
     operands  = rd: reg(GPR), rs1: mem(GPR);
-    syntax    = "flw %=, %M0";
+    syntax    = "flw {rd}, {rs1:mem}";
 }
 
 op load {
     class     = load;
     encoding  = I_TYPE_LOAD;
     operands  = rd: reg(GPR), rs1: mem(GPR);
-    syntax    = "fld %=, %M0";
+    syntax    = "fld {rd}, {rs1:mem}";
 }
 
 op extsb {
     class     = convert;
     encoding  = I_TYPE_64;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "sext.b %=, %0";
+    syntax    = "sext.b {rd}, {rs1}";
 }
 
 op extub {
     class     = convert;
     encoding  = I_TYPE_64;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "zext.b %=, %0";
+    syntax    = "zext.b {rd}, {rs1}";
 }
 
 op extsh {
     class     = convert;
     encoding  = I_TYPE_64;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "sext.h %=, %0";
+    syntax    = "sext.h {rd}, {rs1}";
 }
 
 op extuh {
     class     = convert;
     encoding  = I_TYPE_64;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "zext.h %=, %0";
+    syntax    = "zext.h {rd}, {rs1}";
 }
 
 op extsw {
     class     = convert;
     encoding  = I_TYPE_64;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "sext.w %=, %0";
+    syntax    = "sext.w {rd}, {rs1}";
 }
 
 op extuw {
     class     = convert;
     encoding  = I_TYPE_64;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "zext.w %=, %0";
+    syntax    = "zext.w {rd}, {rs1}";
 }
 
 op truncd {
     class     = convert;
     encoding  = F_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "fcvt.s.d %=, %0";
+    syntax    = "fcvt.s.d {rd}, {rs1}";
 }
 
 op exts {
     class     = convert;
     encoding  = F_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "fcvt.d.s %=, %0";
+    syntax    = "fcvt.d.s {rd}, {rs1}";
 }
 
 op stosi {
     class     = convert;
     encoding  = F_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "fcvt.w.s %=, %0, rtz";
+    syntax    = "fcvt.w.s {rd}, {rs1}, rtz";
 }
 
 op stosi {
     class     = convert;
     encoding  = F_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "fcvt.l.s %=, %0, rtz";
+    syntax    = "fcvt.l.s {rd}, {rs1}, rtz";
 }
 
 op stoui {
     class     = convert;
     encoding  = F_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "fcvt.wu.s %=, %0, rtz";
+    syntax    = "fcvt.wu.s {rd}, {rs1}, rtz";
 }
 
 op stoui {
     class     = convert;
     encoding  = F_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "fcvt.lu.s %=, %0, rtz";
+    syntax    = "fcvt.lu.s {rd}, {rs1}, rtz";
 }
 
 op dtosi {
     class     = convert;
     encoding  = F_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "fcvt.w.d %=, %0, rtz";
+    syntax    = "fcvt.w.d {rd}, {rs1}, rtz";
 }
 
 op dtosi {
     class     = convert;
     encoding  = F_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "fcvt.l.d %=, %0, rtz";
+    syntax    = "fcvt.l.d {rd}, {rs1}, rtz";
 }
 
 op dtoui {
     class     = convert;
     encoding  = F_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "fcvt.wu.d %=, %0, rtz";
+    syntax    = "fcvt.wu.d {rd}, {rs1}, rtz";
 }
 
 op dtoui {
     class     = convert;
     encoding  = F_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "fcvt.lu.d %=, %0, rtz";
+    syntax    = "fcvt.lu.d {rd}, {rs1}, rtz";
 }
 
 op swtof {
     class     = convert;
     encoding  = F_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "fcvt.%k.w %=, %0";
+    syntax    = "fcvt.{suffix}.w {rd}, {rs1}";
 }
 
 op uwtof {
     class     = convert;
     encoding  = F_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "fcvt.%k.wu %=, %0";
+    syntax    = "fcvt.{suffix}.wu {rd}, {rs1}";
 }
 
 op sltof {
     class     = convert;
     encoding  = F_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "fcvt.%k.l %=, %0";
+    syntax    = "fcvt.{suffix}.l {rd}, {rs1}";
 }
 
 op ultof {
     class     = convert;
     encoding  = F_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "fcvt.%k.lu %=, %0";
+    syntax    = "fcvt.{suffix}.lu {rd}, {rs1}";
 }
 
 op cast {
     class     = convert;
     encoding  = F_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "fmv.x.w %=, %0";
+    syntax    = "fmv.x.w {rd}, {rs1}";
 }
 
 op cast {
     class     = convert;
     encoding  = F_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "fmv.x.d %=, %0";
+    syntax    = "fmv.x.d {rd}, {rs1}";
 }
 
 op cast {
     class     = convert;
     encoding  = F_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "fmv.w.x %=, %0";
+    syntax    = "fmv.w.x {rd}, {rs1}";
 }
 
 op cast {
     class     = convert;
     encoding  = F_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "fmv.d.x %=, %0";
+    syntax    = "fmv.d.x {rd}, {rs1}";
 }
 
 op copy {
     class     = misc;
     encoding  = I_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "mv %=, %0";
+    syntax    = "mv {rd}, {rs1}";
 }
 
 op copy {
     class     = misc;
     encoding  = I_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "fmv.%k %=, %0";
+    syntax    = "fmv.{suffix} {rd}, {rs1}";
 }
 
 op swap {
     class     = misc;
-    operands  = rs1: reg(GPR), rs1: reg(GPR), rs2: reg(GPR), rs2: reg(GPR);
-    syntax    = "mv %?, %0\n\tmv %0, %1\n\tmv %1, %?";
+    operands  = rs1: reg(GPR), rs2: reg(GPR);
+    syntax    = "mv {scratch}, {rs1}\n\tmv {rs1}, {rs2}\n\tmv {rs2}, {scratch}";
 }
 
 op swap {
     class     = misc;
-    operands  = rs1: reg(GPR), rs1: reg(GPR), rs2: reg(GPR), rs2: reg(GPR);
-    syntax    = "fmv.%k %?, %0\n\tfmv.%k %0, %1\n\tfmv.%k %1, %?";
+    operands  = rs1: reg(GPR), rs2: reg(GPR);
+    syntax    = "fmv.{suffix} {scratch}, {rs1}\n\tfmv.{suffix} {rs1}, {rs2}\n\tfmv.{suffix} {rs2}, {scratch}";
 }
 
 op reqz {
     class     = compare;
     encoding  = I_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "seqz %=, %0";
+    syntax    = "seqz {rd}, {rs1}";
 }
 
 op rnez {
     class     = compare;
     encoding  = I_TYPE;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "snez %=, %0";
+    syntax    = "snez {rd}, {rs1}";
 }
 
 op call {
     class     = branch;
     encoding  = I_TYPE_JALR;
     operands  = rs1: reg(GPR);
-    syntax    = "jalr %0";
+    syntax    = "jalr {rs1}";
 }
 

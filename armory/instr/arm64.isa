@@ -367,426 +367,426 @@ op add {
     class     = arithmetic;
     encoding  = DP_RR;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "add %=, %0, %1";
+    syntax    = "add {rd}, {rs1}, {rs2}";
 }
 
 op add {
     class     = arithmetic;
     encoding  = DP_RR;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "fadd %=, %0, %1";
+    syntax    = "fadd {rd}, {rs1}, {rs2}";
 }
 
 op sub {
     class     = arithmetic;
     encoding  = DP_RR;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "sub %=, %0, %1";
+    syntax    = "sub {rd}, {rs1}, {rs2}";
 }
 
 op sub {
     class     = arithmetic;
     encoding  = DP_RR;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "fsub %=, %0, %1";
+    syntax    = "fsub {rd}, {rs1}, {rs2}";
 }
 
 op neg {
     class     = misc;
     encoding  = DP_RR;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "neg %=, %0";
+    syntax    = "neg {rd}, {rs1}";
 }
 
 op neg {
     class     = misc;
     encoding  = DP_RR;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "fneg %=, %0";
+    syntax    = "fneg {rd}, {rs1}";
 }
 
 op and {
     class     = arithmetic;
     encoding  = DP_RR;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "and %=, %0, %1";
+    syntax    = "and {rd}, {rs1}, {rs2}";
 }
 
 op or {
     class     = arithmetic;
     encoding  = DP_RR;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "orr %=, %0, %1";
+    syntax    = "orr {rd}, {rs1}, {rs2}";
 }
 
 op xor {
     class     = arithmetic;
     encoding  = DP_RR;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "eor %=, %0, %1";
+    syntax    = "eor {rd}, {rs1}, {rs2}";
 }
 
 op sar {
     class     = arithmetic;
     encoding  = DP_RR;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "asr %=, %0, %1";
+    syntax    = "asr {rd}, {rs1}, {rs2}";
 }
 
 op shr {
     class     = arithmetic;
     encoding  = DP_RR;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "lsr %=, %0, %1";
+    syntax    = "lsr {rd}, {rs1}, {rs2}";
 }
 
 op shl {
     class     = arithmetic;
     encoding  = DP_RR;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "lsl %=, %0, %1";
+    syntax    = "lsl {rd}, {rs1}, {rs2}";
 }
 
 op mul {
     class     = arithmetic;
     encoding  = DP_RR;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "mul %=, %0, %1";
+    syntax    = "mul {rd}, {rs1}, {rs2}";
 }
 
 op mul {
     class     = arithmetic;
     encoding  = DP_RR;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "fmul %=, %0, %1";
+    syntax    = "fmul {rd}, {rs1}, {rs2}";
 }
 
 op div {
     class     = arithmetic;
     encoding  = DP_RR;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "sdiv %=, %0, %1";
+    syntax    = "sdiv {rd}, {rs1}, {rs2}";
 }
 
 op div {
     class     = arithmetic;
     encoding  = DP_RR;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "fdiv %=, %0, %1";
+    syntax    = "fdiv {rd}, {rs1}, {rs2}";
 }
 
 op udiv {
     class     = arithmetic;
     encoding  = DP_RR;
     operands  = rd: reg(GPR), rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "udiv %=, %0, %1";
+    syntax    = "udiv {rd}, {rs1}, {rs2}";
 }
 
 op rem {
     class     = arithmetic;
     encoding  = DP_RR;
-    operands  = rs1: reg(GPR), rs2: reg(GPR), rd: reg(GPR), rs2: reg(GPR), rs1: reg(GPR);
-    syntax    = "sdiv %?, %0, %1\n\tmsub\t%=, %?, %1, %0";
+    operands  = rs1: reg(GPR), rs2: reg(GPR), rd: reg(GPR);
+    syntax    = "sdiv {scratch}, {rs1}, {rs2}\n\tmsub\t{rd}, {scratch}, {rs2}, {rs1}";
 }
 
 op urem {
     class     = arithmetic;
     encoding  = DP_RR;
-    operands  = rs1: reg(GPR), rs2: reg(GPR), rd: reg(GPR), rs2: reg(GPR), rs1: reg(GPR);
-    syntax    = "udiv %?, %0, %1\n\tmsub\t%=, %?, %1, %0";
+    operands  = rs1: reg(GPR), rs2: reg(GPR), rd: reg(GPR);
+    syntax    = "udiv {scratch}, {rs1}, {rs2}\n\tmsub\t{rd}, {scratch}, {rs2}, {rs1}";
 }
 
 op copy {
     class     = misc;
     encoding  = DP_RI;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "mov %=, %0";
+    syntax    = "mov {rd}, {rs1}";
 }
 
 op copy {
     class     = misc;
     encoding  = DP_RI;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "fmov %=, %0";
+    syntax    = "fmov {rd}, {rs1}";
 }
 
 op swap {
     class     = misc;
     encoding  = DP_RR;
-    operands  = rs1: reg(GPR), rs1: reg(GPR), rs2: reg(GPR), rs2: reg(GPR);
-    syntax    = "mov %?, %0\n\tmov\t%0, %1\n\tmov\t%1, %?";
+    operands  = rs1: reg(GPR), rs2: reg(GPR);
+    syntax    = "mov {scratch}, {rs1}\n\tmov\t{rs1}, {rs2}\n\tmov\t{rs2}, {scratch}";
 }
 
 op swap {
     class     = misc;
     encoding  = DP_RR;
-    operands  = rs1: reg(GPR), rs1: reg(GPR), rs2: reg(GPR), rs2: reg(GPR);
-    syntax    = "fmov %?, %0\n\tfmov\t%0, %1\n\tfmov\t%1, %?";
+    operands  = rs1: reg(GPR), rs2: reg(GPR);
+    syntax    = "fmov {scratch}, {rs1}\n\tfmov\t{rs1}, {rs2}\n\tfmov\t{rs2}, {scratch}";
 }
 
 op storeb {
     class     = store;
     encoding  = LS;
     operands  = rs1: reg(GPR), rs2: mem(GPR);
-    syntax    = "strb %W0, %M1";
+    syntax    = "strb {rs1:i32}, {rs2:mem}";
 }
 
 op storeh {
     class     = store;
     encoding  = LS;
     operands  = rs1: reg(GPR), rs2: mem(GPR);
-    syntax    = "strh %W0, %M1";
+    syntax    = "strh {rs1:i32}, {rs2:mem}";
 }
 
 op storew {
     class     = store;
     encoding  = LS;
     operands  = rs1: reg(GPR), rs2: mem(GPR);
-    syntax    = "str %W0, %M1";
+    syntax    = "str {rs1:i32}, {rs2:mem}";
 }
 
 op storel {
     class     = store;
     encoding  = LS;
     operands  = rs1: reg(GPR), rs2: mem(GPR);
-    syntax    = "str %L0, %M1";
+    syntax    = "str {rs1:i64}, {rs2:mem}";
 }
 
 op stores {
     class     = store;
     encoding  = LS;
     operands  = rs1: reg(GPR), rs2: mem(GPR);
-    syntax    = "str %S0, %M1";
+    syntax    = "str {rs1:f32}, {rs2:mem}";
 }
 
 op stored {
     class     = store;
     encoding  = LS;
     operands  = rs1: reg(GPR), rs2: mem(GPR);
-    syntax    = "str %D0, %M1";
+    syntax    = "str {rs1:f64}, {rs2:mem}";
 }
 
 op loadsb {
     class     = load;
     encoding  = LS;
     operands  = rd: reg(GPR), rs1: mem(GPR);
-    syntax    = "ldrsb %=, %M0";
+    syntax    = "ldrsb {rd}, {rs1:mem}";
 }
 
 op loadub {
     class     = load;
     encoding  = LS;
     operands  = rd: reg(GPR), rs1: mem(GPR);
-    syntax    = "ldrb %W=, %M0";
+    syntax    = "ldrb {rd:i32}, {rs1:mem}";
 }
 
 op loadsh {
     class     = load;
     encoding  = LS;
     operands  = rd: reg(GPR), rs1: mem(GPR);
-    syntax    = "ldrsh %=, %M0";
+    syntax    = "ldrsh {rd}, {rs1:mem}";
 }
 
 op loaduh {
     class     = load;
     encoding  = LS;
     operands  = rd: reg(GPR), rs1: mem(GPR);
-    syntax    = "ldrh %W=, %M0";
+    syntax    = "ldrh {rd:i32}, {rs1:mem}";
 }
 
 op loadsw {
     class     = load;
     encoding  = LS;
     operands  = rd: reg(GPR), rs1: mem(GPR);
-    syntax    = "ldr %=, %M0";
+    syntax    = "ldr {rd}, {rs1:mem}";
 }
 
 op loadsw {
     class     = load;
     encoding  = LS;
     operands  = rd: reg(GPR), rs1: mem(GPR);
-    syntax    = "ldrsw %=, %M0";
+    syntax    = "ldrsw {rd}, {rs1:mem}";
 }
 
 op loaduw {
     class     = load;
     encoding  = LS;
     operands  = rd: reg(GPR), rs1: mem(GPR);
-    syntax    = "ldr %W=, %M0";
+    syntax    = "ldr {rd:i32}, {rs1:mem}";
 }
 
 op load {
     class     = load;
     encoding  = LS;
     operands  = rd: reg(GPR), rs1: mem(GPR);
-    syntax    = "ldr %=, %M0";
+    syntax    = "ldr {rd}, {rs1:mem}";
 }
 
 op extsb {
     class     = convert;
     encoding  = DP_RR;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "sxtb %=, %W0";
+    syntax    = "sxtb {rd}, {rs1:i32}";
 }
 
 op extub {
     class     = convert;
     encoding  = DP_RR;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "uxtb %W=, %W0";
+    syntax    = "uxtb {rd:i32}, {rs1:i32}";
 }
 
 op extsh {
     class     = convert;
     encoding  = DP_RR;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "sxth %=, %W0";
+    syntax    = "sxth {rd}, {rs1:i32}";
 }
 
 op extuh {
     class     = convert;
     encoding  = DP_RR;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "uxth %W=, %W0";
+    syntax    = "uxth {rd:i32}, {rs1:i32}";
 }
 
 op extsw {
     class     = convert;
     encoding  = DP_RR;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "sxtw %L=, %W0";
+    syntax    = "sxtw {rd:i64}, {rs1:i32}";
 }
 
 op extuw {
     class     = convert;
     encoding  = DP_RR;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "mov %W=, %W0";
+    syntax    = "mov {rd:i32}, {rs1:i32}";
 }
 
 op exts {
     class     = convert;
     encoding  = FP_CVT;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "fcvt %=, %S0";
+    syntax    = "fcvt {rd}, {rs1:f32}";
 }
 
 op truncd {
     class     = convert;
     encoding  = FP_CVT;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "fcvt %=, %D0";
+    syntax    = "fcvt {rd}, {rs1:f64}";
 }
 
 op cast {
     class     = convert;
     encoding  = FP_CVT;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "fmov %=, %S0";
+    syntax    = "fmov {rd}, {rs1:f32}";
 }
 
 op cast {
     class     = convert;
     encoding  = FP_CVT;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "fmov %=, %D0";
+    syntax    = "fmov {rd}, {rs1:f64}";
 }
 
 op cast {
     class     = convert;
     encoding  = FP_CVT;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "fmov %=, %W0";
+    syntax    = "fmov {rd}, {rs1:i32}";
 }
 
 op cast {
     class     = convert;
     encoding  = FP_CVT;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "fmov %=, %L0";
+    syntax    = "fmov {rd}, {rs1:i64}";
 }
 
 op stosi {
     class     = convert;
     encoding  = FP_CVT;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "fcvtzs %=, %S0";
+    syntax    = "fcvtzs {rd}, {rs1:f32}";
 }
 
 op stoui {
     class     = convert;
     encoding  = FP_CVT;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "fcvtzu %=, %S0";
+    syntax    = "fcvtzu {rd}, {rs1:f32}";
 }
 
 op dtosi {
     class     = convert;
     encoding  = FP_CVT;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "fcvtzs %=, %D0";
+    syntax    = "fcvtzs {rd}, {rs1:f64}";
 }
 
 op dtoui {
     class     = convert;
     encoding  = FP_CVT;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "fcvtzu %=, %D0";
+    syntax    = "fcvtzu {rd}, {rs1:f64}";
 }
 
 op swtof {
     class     = convert;
     encoding  = FP_CVT;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "scvtf %=, %W0";
+    syntax    = "scvtf {rd}, {rs1:i32}";
 }
 
 op uwtof {
     class     = convert;
     encoding  = FP_CVT;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "ucvtf %=, %W0";
+    syntax    = "ucvtf {rd}, {rs1:i32}";
 }
 
 op sltof {
     class     = convert;
     encoding  = FP_CVT;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "scvtf %=, %L0";
+    syntax    = "scvtf {rd}, {rs1:i64}";
 }
 
 op ultof {
     class     = convert;
     encoding  = FP_CVT;
     operands  = rd: reg(GPR), rs1: reg(GPR);
-    syntax    = "ucvtf %=, %L0";
+    syntax    = "ucvtf {rd}, {rs1:i64}";
 }
 
 op call {
     class     = branch;
     encoding  = BR;
     operands  = rs1: reg(GPR);
-    syntax    = "blr %L0";
+    syntax    = "blr {rs1:i64}";
 }
 
 op acmp {
     class     = compare;
     encoding  = DP_RR;
     operands  = rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "cmp %0, %1";
+    syntax    = "cmp {rs1}, {rs2}";
 }
 
 op acmn {
     class     = compare;
     encoding  = DP_RR;
     operands  = rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "cmn %0, %1";
+    syntax    = "cmn {rs1}, {rs2}";
 }
 
 op afcmp {
     class     = compare;
     encoding  = FP_SCALAR;
     operands  = rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "fcmpe %0, %1";
+    syntax    = "fcmpe {rs1}, {rs2}";
 }
 

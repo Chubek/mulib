@@ -45,10 +45,6 @@ regclass FPR {
 }
 
 
-alias  %0, %= = 16;
-
-alias  %1, %= = 16;
-
 alias eax = 4;
 
 alias ax = 4;
@@ -195,295 +191,307 @@ encoding UNARY {
 op add {
     class     = arithmetic;
     encoding  = RM;
-    operands  = rs2: reg(GPR), rd: reg(GPR);
-    syntax    = "+add%k %1, %=";
+    operands  = rs1: reg(GPR), rs2: reg(GPR), rd: reg(GPR);
+    two_address = commutative;
+    syntax    = "add{suffix} {rs2}, {rd}";
 }
 
 op sub {
     class     = arithmetic;
     encoding  = RM;
-    operands  = rs2: reg(GPR), rd: reg(GPR);
-    syntax    = "-sub%k %1, %=";
+    operands  = rs1: reg(GPR), rs2: reg(GPR), rd: reg(GPR);
+    two_address = ordered;
+    syntax    = "sub{suffix} {rs2}, {rd}";
 }
 
 op and {
     class     = arithmetic;
     encoding  = RM;
-    operands  = rs2: reg(GPR), rd: reg(GPR);
-    syntax    = "+and%k %1, %=";
+    operands  = rs1: reg(GPR), rs2: reg(GPR), rd: reg(GPR);
+    two_address = commutative;
+    syntax    = "and{suffix} {rs2}, {rd}";
 }
 
 op or {
     class     = arithmetic;
     encoding  = RM;
-    operands  = rs2: reg(GPR), rd: reg(GPR);
-    syntax    = "+or%k %1, %=";
+    operands  = rs1: reg(GPR), rs2: reg(GPR), rd: reg(GPR);
+    two_address = commutative;
+    syntax    = "or{suffix} {rs2}, {rd}";
 }
 
 op xor {
     class     = arithmetic;
     encoding  = RM;
-    operands  = rs2: reg(GPR), rd: reg(GPR);
-    syntax    = "+xor%k %1, %=";
+    operands  = rs1: reg(GPR), rs2: reg(GPR), rd: reg(GPR);
+    two_address = commutative;
+    syntax    = "xor{suffix} {rs2}, {rd}";
 }
 
 op sar {
     class     = arithmetic;
     encoding  = RI;
-    operands  = rs2: reg(GPR), rd: reg(GPR);
-    syntax    = "-sar%k %B1, %=";
+    operands  = rs1: reg(GPR), rs2: reg(GPR), rd: reg(GPR);
+    two_address = ordered;
+    syntax    = "sar{suffix} {rs2:i8}, {rd}";
 }
 
 op shr {
     class     = arithmetic;
     encoding  = RI;
-    operands  = rs2: reg(GPR), rd: reg(GPR);
-    syntax    = "-shr%k %B1, %=";
+    operands  = rs1: reg(GPR), rs2: reg(GPR), rd: reg(GPR);
+    two_address = ordered;
+    syntax    = "shr{suffix} {rs2:i8}, {rd}";
 }
 
 op shl {
     class     = arithmetic;
     encoding  = RI;
-    operands  = rs2: reg(GPR), rd: reg(GPR);
-    syntax    = "-shl%k %B1, %=";
+    operands  = rs1: reg(GPR), rs2: reg(GPR), rd: reg(GPR);
+    two_address = ordered;
+    syntax    = "shl{suffix} {rs2:i8}, {rd}";
 }
 
 op mul {
     class     = arithmetic;
     encoding  = RM;
-    operands  = rs2: reg(GPR), rd: reg(GPR);
-    syntax    = "+imul%k %1, %=";
+    operands  = rs1: reg(GPR), rs2: reg(GPR), rd: reg(GPR);
+    two_address = commutative;
+    syntax    = "imul{suffix} {rs2}, {rd}";
 }
 
 op mul {
     class     = arithmetic;
     encoding  = RM;
-    operands  = rs2: reg(GPR), rd: reg(GPR);
-    syntax    = "+mulss %1, %=";
+    operands  = rs1: reg(GPR), rs2: reg(GPR), rd: reg(GPR);
+    two_address = commutative;
+    syntax    = "mulss {rs2}, {rd}";
 }
 
 op mul {
     class     = arithmetic;
     encoding  = RM;
-    operands  = rs2: reg(GPR), rd: reg(GPR);
-    syntax    = "+mulsd %1, %=";
+    operands  = rs1: reg(GPR), rs2: reg(GPR), rd: reg(GPR);
+    two_address = commutative;
+    syntax    = "mulsd {rs2}, {rd}";
 }
 
 op div {
     class     = arithmetic;
     encoding  = RM;
-    operands  = rs2: reg(GPR), rd: reg(GPR);
-    syntax    = "-div%k %1, %=";
+    operands  = rs1: reg(GPR), rs2: reg(GPR), rd: reg(GPR);
+    two_address = ordered;
+    syntax    = "div{suffix} {rs2}, {rd}";
 }
 
 op storel {
     class     = store;
     encoding  = MR;
     operands  = rs1: reg(GPR), rs2: mem(GPR);
-    syntax    = "movq %L0, %M1";
+    syntax    = "movq {rs1:i64}, {rs2:mem}";
 }
 
 op storew {
     class     = store;
     encoding  = MR;
     operands  = rs1: reg(GPR), rs2: mem(GPR);
-    syntax    = "movl %W0, %M1";
+    syntax    = "movl {rs1:i32}, {rs2:mem}";
 }
 
 op storeh {
     class     = store;
     encoding  = MR;
     operands  = rs1: reg(GPR), rs2: mem(GPR);
-    syntax    = "movw %H0, %M1";
+    syntax    = "movw {rs1:i16}, {rs2:mem}";
 }
 
 op storeb {
     class     = store;
     encoding  = MR;
     operands  = rs1: reg(GPR), rs2: mem(GPR);
-    syntax    = "movb %B0, %M1";
+    syntax    = "movb {rs1:i8}, {rs2:mem}";
 }
 
 op stores {
     class     = store;
     encoding  = MR;
     operands  = rs1: reg(GPR), rs2: mem(GPR);
-    syntax    = "movss %S0, %M1";
+    syntax    = "movss {rs1:f32}, {rs2:mem}";
 }
 
 op stored {
     class     = store;
     encoding  = MR;
     operands  = rs1: reg(GPR), rs2: mem(GPR);
-    syntax    = "movsd %D0, %M1";
+    syntax    = "movsd {rs1:f64}, {rs2:mem}";
 }
 
 op load {
     class     = load;
     encoding  = RM;
     operands  = rs1: mem(GPR), rd: reg(GPR);
-    syntax    = "mov%k %M0, %=";
+    syntax    = "mov{suffix} {rs1:mem}, {rd}";
 }
 
 op loadsw {
     class     = load;
     encoding  = RM;
     operands  = rs1: mem(GPR), rd: reg(GPR);
-    syntax    = "movslq %M0, %L=";
+    syntax    = "movslq {rs1:mem}, {rd:i64}";
 }
 
 op loadsw {
     class     = load;
     encoding  = RM;
     operands  = rs1: mem(GPR), rd: reg(GPR);
-    syntax    = "movl %M0, %W=";
+    syntax    = "movl {rs1:mem}, {rd:i32}";
 }
 
 op loaduw {
     class     = load;
     encoding  = RM;
     operands  = rs1: mem(GPR), rd: reg(GPR);
-    syntax    = "movl %M0, %W=";
+    syntax    = "movl {rs1:mem}, {rd:i32}";
 }
 
 op loadsh {
     class     = load;
     encoding  = RM;
     operands  = rs1: mem(GPR), rd: reg(GPR);
-    syntax    = "movsw%k %M0, %=";
+    syntax    = "movsw{suffix} {rs1:mem}, {rd}";
 }
 
 op loaduh {
     class     = load;
     encoding  = RM;
     operands  = rs1: mem(GPR), rd: reg(GPR);
-    syntax    = "movzw%k %M0, %=";
+    syntax    = "movzw{suffix} {rs1:mem}, {rd}";
 }
 
 op loadsb {
     class     = load;
     encoding  = RM;
     operands  = rs1: mem(GPR), rd: reg(GPR);
-    syntax    = "movsb%k %M0, %=";
+    syntax    = "movsb{suffix} {rs1:mem}, {rd}";
 }
 
 op loadub {
     class     = load;
     encoding  = RM;
     operands  = rs1: mem(GPR), rd: reg(GPR);
-    syntax    = "movzb%k %M0, %=";
+    syntax    = "movzb{suffix} {rs1:mem}, {rd}";
 }
 
 op extsw {
     class     = convert;
     encoding  = RM;
     operands  = rs1: reg(GPR), rd: reg(GPR);
-    syntax    = "movslq %W0, %L=";
+    syntax    = "movslq {rs1:i32}, {rd:i64}";
 }
 
 op extuw {
     class     = convert;
     encoding  = RM;
     operands  = rs1: reg(GPR), rd: reg(GPR);
-    syntax    = "movl %W0, %W=";
+    syntax    = "movl {rs1:i32}, {rd:i32}";
 }
 
 op extsh {
     class     = convert;
     encoding  = RM;
     operands  = rs1: reg(GPR), rd: reg(GPR);
-    syntax    = "movsw%k %H0, %=";
+    syntax    = "movsw{suffix} {rs1:i16}, {rd}";
 }
 
 op extuh {
     class     = convert;
     encoding  = RM;
     operands  = rs1: reg(GPR), rd: reg(GPR);
-    syntax    = "movzw%k %H0, %=";
+    syntax    = "movzw{suffix} {rs1:i16}, {rd}";
 }
 
 op extsb {
     class     = convert;
     encoding  = RM;
     operands  = rs1: reg(GPR), rd: reg(GPR);
-    syntax    = "movsb%k %B0, %=";
+    syntax    = "movsb{suffix} {rs1:i8}, {rd}";
 }
 
 op extub {
     class     = convert;
     encoding  = RM;
     operands  = rs1: reg(GPR), rd: reg(GPR);
-    syntax    = "movzb%k %B0, %=";
+    syntax    = "movzb{suffix} {rs1:i8}, {rd}";
 }
 
 op exts {
     class     = convert;
     encoding  = SSE;
     operands  = rs1: reg(GPR), rd: reg(GPR);
-    syntax    = "cvtss2sd %0, %=";
+    syntax    = "cvtss2sd {rs1}, {rd}";
 }
 
 op truncd {
     class     = convert;
     encoding  = SSE;
     operands  = rs1: reg(GPR), rd: reg(GPR);
-    syntax    = "cvtsd2ss %0, %=";
+    syntax    = "cvtsd2ss {rs1}, {rd}";
 }
 
 op stosi {
     class     = convert;
     encoding  = SSE;
     operands  = rs1: reg(GPR), rd: reg(GPR);
-    syntax    = "cvttss2si%k %0, %=";
+    syntax    = "cvttss2si{suffix} {rs1}, {rd}";
 }
 
 op dtosi {
     class     = convert;
     encoding  = SSE;
     operands  = rs1: reg(GPR), rd: reg(GPR);
-    syntax    = "cvttsd2si%k %0, %=";
+    syntax    = "cvttsd2si{suffix} {rs1}, {rd}";
 }
 
 op swtof {
     class     = convert;
     encoding  = SSE;
     operands  = rs1: reg(GPR), rd: reg(GPR);
-    syntax    = "cvtsi2%k %W0, %=";
+    syntax    = "cvtsi2{suffix} {rs1:i32}, {rd}";
 }
 
 op sltof {
     class     = convert;
     encoding  = SSE;
     operands  = rs1: reg(GPR), rd: reg(GPR);
-    syntax    = "cvtsi2%k %L0, %=";
+    syntax    = "cvtsi2{suffix} {rs1:i64}, {rd}";
 }
 
 op cast {
     class     = convert;
     encoding  = SSE;
     operands  = rs1: reg(GPR), rd: reg(GPR);
-    syntax    = "movq %D0, %L=";
+    syntax    = "movq {rs1:f64}, {rd:i64}";
 }
 
 op cast {
     class     = convert;
     encoding  = SSE;
     operands  = rs1: reg(GPR), rd: reg(GPR);
-    syntax    = "movq %L0, %D=";
+    syntax    = "movq {rs1:i64}, {rd:f64}";
 }
 
 op addr {
     class     = misc;
     encoding  = LEA;
     operands  = rs1: mem(GPR), rd: reg(GPR);
-    syntax    = "lea%k %M0, %=";
+    syntax    = "lea{suffix} {rs1:mem}, {rd}";
 }
 
 op swap {
     class     = misc;
     encoding  = RM;
     operands  = rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "xchg%k %0, %1";
+    syntax    = "xchg{suffix} {rs1}, {rs2}";
 }
 
 op sign {
@@ -504,55 +512,55 @@ op xdiv {
     class     = misc;
     encoding  = UNARY;
     operands  = rs1: reg(GPR);
-    syntax    = "div%k %0";
+    syntax    = "div{suffix} {rs1}";
 }
 
 op xidiv {
     class     = misc;
     encoding  = UNARY;
     operands  = rs1: reg(GPR);
-    syntax    = "idiv%k %0";
+    syntax    = "idiv{suffix} {rs1}";
 }
 
 op xcmp {
     class     = compare;
     encoding  = RM;
     operands  = rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "ucomiss %S0, %S1";
+    syntax    = "ucomiss {rs1:f32}, {rs2:f32}";
 }
 
 op xcmp {
     class     = compare;
     encoding  = RM;
     operands  = rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "ucomisd %D0, %D1";
+    syntax    = "ucomisd {rs1:f64}, {rs2:f64}";
 }
 
 op xcmp {
     class     = compare;
     encoding  = RM;
     operands  = rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "cmp%k %0, %1";
+    syntax    = "cmp{suffix} {rs1}, {rs2}";
 }
 
 op xtest {
     class     = compare;
     encoding  = RM;
     operands  = rs1: reg(GPR), rs2: reg(GPR);
-    syntax    = "test%k %0, %1";
+    syntax    = "test{suffix} {rs1}, {rs2}";
 }
 
 op flagfeq {
     class     = flag;
     encoding  = SETCC;
-    operands  = rd: reg(GPR), rd: reg(GPR), rd: reg(GPR);
-    syntax    = "setz %B=\n\tmovzb%k %B=, %=";
+    operands  = rd: reg(GPR);
+    syntax    = "setz {rd:i8}\n\tmovzb{suffix} {rd:i8}, {rd}";
 }
 
 op flagfne {
     class     = flag;
     encoding  = SETCC;
-    operands  = rd: reg(GPR), rd: reg(GPR), rd: reg(GPR);
-    syntax    = "setnz %B=\n\tmovzb%k %B=, %=";
+    operands  = rd: reg(GPR);
+    syntax    = "setnz {rd:i8}\n\tmovzb{suffix} {rd:i8}, {rd}";
 }
 
