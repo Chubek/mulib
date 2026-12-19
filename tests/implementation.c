@@ -1,3 +1,8 @@
+#define MULIB_IMPL_DISPLAY_CHANNEL
+#define MULIB_IMPL_DISPLAY_LAYERS
+#define MULIB_IMPL_KMS_FORMATS
+#define MULIB_IMPL_KMS_PIPELINE
+#define MULIB_IMPL_KMS_PRESENT
 #define MULIB_IMPL_GEOM2_QUERIES
 #define MULIB_IMPL_GEOM3_QUERIES
 #define MULIB_IMPL_RENDER_GLES
@@ -2624,3 +2629,8 @@
 #include "mulib-geom3-queries.h"
 #include "mulib-render-gles.h"
 #include "mulib-render-pass.h"
+#include "mulib-display-channel.h"
+#include "mulib-display-layers.h"
+#include "mulib-kms-formats.h"
+#include "mulib-kms-pipeline.h"
+#include "mulib-kms-present.h"

@@ -8,7 +8,7 @@ dependent compatibility headers form one group in a shared stratum.
 All dependencies outside a group must be in a lower stratum.
 These are integration layers, not standards-conformance or security ratings.
 
-Inventory: 2313 headers, 2822 direct dependency edges.
+Inventory: 2318 headers, 2829 direct dependency edges.
 
 Headers without a manifest manual entry are shown without links; inclusion here
 does not register a header for release or for foreign-language bindings.
@@ -20,7 +20,7 @@ Compatibility group: `immgtk-drawlist`, `immgtk-drawlist-bridge`.
 
 Compatibility group: `parsec`, `peg`.
 
-## Stratum 0 (618 modules)
+## Stratum 0 (619 modules)
 
 | Module | Direct dependencies |
 | --- | --- |
@@ -163,6 +163,7 @@ Compatibility group: `parsec`, `peg`.
 | [dhcp6-client](mulib-dhcp6-client.md) | none |
 | [diag](mulib-diag.md) | none |
 | [diagnostic](mulib-diagnostic.md) | none |
+| [display-channel](mulib-display-channel.md) | none |
 | [distfield](mulib-distfield.md) | none |
 | [dns-manager](mulib-dns-manager.md) | none |
 | [dns](mulib-dns.md) | none |
@@ -643,7 +644,7 @@ Compatibility group: `parsec`, `peg`.
 | [zoneindex](mulib-zoneindex.md) | none |
 | [zorder](mulib-zorder.md) | none |
 
-## Stratum 1 (564 modules)
+## Stratum 1 (565 modules)
 
 | Module | Direct dependencies |
 | --- | --- |
@@ -912,6 +913,7 @@ Compatibility group: `parsec`, `peg`.
 | [ir-print](mulib-ir-print.md) | `ir-verify` |
 | [keyremap](mulib-keyremap.md) | `input` |
 | [kf8write](mulib-kf8write.md) | `typecore` |
+| [kms-formats](mulib-kms-formats.md) | `drm-kms` |
 | [kvdb](mulib-kvdb.md) | `buffer`, `crc32`, `endian`, `varint` |
 | [kvmcontainer](mulib-kvmcontainer.md) | `kvm` |
 | [landlock](mulib-landlock.md) | `sandbox-profile` |
@@ -1212,7 +1214,7 @@ Compatibility group: `parsec`, `peg`.
 | [xlib](mulib-xlib.md) | `dynload` |
 | [xml](mulib-xml.md) | `strbuf`, `utf8` |
 
-## Stratum 2 (420 modules)
+## Stratum 2 (423 modules)
 
 | Module | Direct dependencies |
 | --- | --- |
@@ -1264,6 +1266,7 @@ Compatibility group: `parsec`, `peg`.
 | [dbus-client](mulib-dbus-client.md) | `dbus-transport` |
 | [devlink](mulib-devlink.md) | `netlink-genl` |
 | [dfa](mulib-dfa.md) | `crc32`, `endian`, `fst` |
+| [display-layers](mulib-display-layers.md) | `glx-surface` |
 | [dmabuf](notebook-desktop.md) | `wm-core` |
 | [dnsresolver](mulib-dnsresolver.md) | `dnscache`, `dnsclient` |
 | [docnormalize](mulib-docnormalize.md) | `docir`, `typecore` |
@@ -1372,6 +1375,8 @@ Compatibility group: `parsec`, `peg`.
 | [instrument-scpi](engineering-kernels.md) | `instrument-transport`, `storage-core` |
 | [kernel-ir](mulib-kernel-ir.md) | `media-core` |
 | [kernel-substrates](engineering-kernels.md) | `geom2-core`, `graph-core`, `num-core`, `storage-core` |
+| [kms-pipeline](mulib-kms-pipeline.md) | `drm-atomic` |
+| [kms-present](mulib-kms-present.md) | `drm`, `drm-framebuffer`, `drm-pageflip`, `glx-core` |
 | [kronvm](mulib-kronvm.md) | `date`, `endian`, `evtsched`, `kvdb` |
 | [latex](mulib-latex.md) | `docir`, `tex` |
 | [lir](mulib-lir.md) | `lowopt`, `machine` |

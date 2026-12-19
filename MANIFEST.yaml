@@ -7,8 +7,8 @@ inspiration:
 - ctl (user-supplied)
 - klib (user-supplied)
 license: MIT
-module_count: 2313
-implemented_module_count: 1569
+module_count: 2318
+implemented_module_count: 1574
 bounded_module_count: 744
 modules:
 - name: scrape-documentir
@@ -18093,6 +18093,41 @@ modules:
   purpose: "ArchML dispatch and paired scalar and GLSL ES 3.00 rendering passes."
   dependencies: [archml]
   status: implemented
+- name: display-channel
+  header: kernels/mulib-display-channel.h
+  manual: manual/mulib-display-channel.md
+  macro: MULIB_IMPL_DISPLAY_CHANNEL
+  purpose: "Exchange framed display requests and optional descriptors over Unix"
+  dependencies: []
+  status: implemented
+- name: display-layers
+  header: kernels/mulib-display-layers.h
+  manual: manual/mulib-display-layers.md
+  macro: MULIB_IMPL_DISPLAY_LAYERS
+  purpose: "Composite damaged regions and route pointer input through a shared"
+  dependencies: [glx-surface]
+  status: implemented
+- name: kms-formats
+  header: kernels/mulib-kms-formats.h
+  manual: manual/mulib-kms-formats.md
+  macro: MULIB_IMPL_KMS_FORMATS
+  purpose: "Validate DRM IN_FORMATS blobs and negotiate a preferred fourcc and"
+  dependencies: [drm-kms]
+  status: implemented
+- name: kms-pipeline
+  header: kernels/mulib-kms-pipeline.h
+  manual: manual/mulib-kms-pipeline.md
+  macro: MULIB_IMPL_KMS_PIPELINE
+  purpose: "Register multi-plane framebuffers and test or apply an atomic KMS"
+  dependencies: [drm-atomic]
+  status: implemented
+- name: kms-present
+  header: kernels/mulib-kms-present.h
+  manual: manual/mulib-kms-present.md
+  macro: MULIB_IMPL_KMS_PRESENT
+  purpose: "Map XRGB8888 scanout surfaces and track event-driven double buffering."
+  dependencies: [drm, drm-framebuffer, drm-pageflip, glx-core]
+  status: implemented
 project_files:
 - file: tests/harness-kernels/implementation.c
   purpose: Shared C11 implementation and dependency closure for the harness-kernel fixtures.
@@ -23110,3 +23145,19 @@ project_files:
   purpose: "Standalone checked usage example for render-pass."
 - file: tests/test_render_queries.c
   purpose: "Focused regression suite for test_render_queries."
+- file: examples/modules/display-channel.c
+  purpose: "Standalone checked usage example for display-channel."
+- file: examples/modules/display-layers.c
+  purpose: "Standalone checked usage example for display-layers."
+- file: examples/modules/kms-formats.c
+  purpose: "Standalone checked usage example for kms-formats."
+- file: examples/modules/kms-pipeline.c
+  purpose: "Standalone checked usage example for kms-pipeline."
+- file: examples/modules/kms-present.c
+  purpose: "Standalone checked usage example for kms-present."
+- file: tests/test_display_server.c
+  purpose: "Focused regression suite for test_display_server."
+- file: examples/display-server.c
+  purpose: "Headless descriptor transfer, composition and input routing."
+- file: manual/display-server.md
+  purpose: "Display server integration and KMS presentation lifecycle."

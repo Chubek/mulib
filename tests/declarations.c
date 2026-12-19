@@ -1308,4 +1308,9 @@
 #include "mulib-geom3-queries.h"
 #include "mulib-render-gles.h"
 #include "mulib-render-pass.h"
+#include "mulib-display-channel.h"
+#include "mulib-display-layers.h"
+#include "mulib-kms-formats.h"
+#include "mulib-kms-pipeline.h"
+#include "mulib-kms-present.h"
 int main(void) { return 0; }
