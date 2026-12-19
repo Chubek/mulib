@@ -8,7 +8,7 @@ dependent compatibility headers form one group in a shared stratum.
 All dependencies outside a group must be in a lower stratum.
 These are integration layers, not standards-conformance or security ratings.
 
-Inventory: 2309 headers, 2818 direct dependency edges.
+Inventory: 2313 headers, 2822 direct dependency edges.
 
 Headers without a manifest manual entry are shown without links; inclusion here
 does not register a header for release or for foreign-language bindings.
@@ -1212,7 +1212,7 @@ Compatibility group: `parsec`, `peg`.
 | [xlib](mulib-xlib.md) | `dynload` |
 | [xml](mulib-xml.md) | `strbuf`, `utf8` |
 
-## Stratum 2 (419 modules)
+## Stratum 2 (420 modules)
 
 | Module | Direct dependencies |
 | --- | --- |
@@ -1314,6 +1314,7 @@ Compatibility group: `parsec`, `peg`.
 | [fpga-grid](engineering-kernels.md) | `graph-core`, `num-core`, `storage-core` |
 | [fpga-pack](engineering-kernels.md) | `graph-core`, `num-core`, `storage-core` |
 | [fpga-timing](engineering-kernels.md) | `num-core` |
+| [geom2-queries](mulib-geom2-queries.md) | `geom2-core` |
 | [glr](mulib-glr.md) | `atn`, `gss`, `sppf` |
 | [glx-clientbuffer](notebook-desktop.md) | `glx-core`, `wm-core` |
 | [glx-compositor](mulib-gfx-raster.md) | `glx-blend`, `glx-surface` |
@@ -1636,7 +1637,7 @@ Compatibility group: `parsec`, `peg`.
 | [zip](mulib-zip.md) | `crc32`, `deflate`, `utf8` |
 | [zstd](mulib-zstd.md) | `codec-core`, `container-core` |
 
-## Stratum 3 (277 modules)
+## Stratum 3 (278 modules)
 
 | Module | Direct dependencies |
 | --- | --- |
@@ -1735,6 +1736,7 @@ Compatibility group: `parsec`, `peg`.
 | [geom-metaball](mulib-geom-metaball.md) | `mesh-core` |
 | [geom-sdf](mulib-geom-sdf.md) | `mesh-core` |
 | [geom-tessellate](mulib-geom-tessellate.md) | `mesh-core` |
+| [geom3-queries](mulib-geom3-queries.md) | `mesh-core` |
 | [geosolve](mulib-geosolve.md) | `alloc`, `cgeom`, `geometry` |
 | [glx-antialias](mulib-gfx-path.md) | `glx-raster` |
 | [glx-backend-drm](mulib-gfx-drm.md) | `drm`, `drm-framebuffer`, `drm-output`, `drm-pageflip`, `glx-platform` |
@@ -1918,7 +1920,7 @@ Compatibility group: `parsec`, `peg`.
 | [xtas](mulib-xtas.md) | `dsdom` |
 | [xz](mulib-xz.md) | `authcrypto`, `bcj`, `crc32`, `lzma` |
 
-## Stratum 4 (133 modules)
+## Stratum 4 (134 modules)
 
 | Module | Direct dependencies |
 | --- | --- |
@@ -2017,6 +2019,7 @@ Compatibility group: `parsec`, `peg`.
 | [raytracing](mulib-raytracing.md) | `collision`, `glx` |
 | [readline](mulib-readline.md) | `json`, `strbuf`, `terminfo`, `termkey`, `termutils` |
 | [render-bsdf](mulib-render-bsdf.md) | `mesh-core`, `render-material` |
+| [render-pass](mulib-render-pass.md) | `archml` |
 | [render-scene](mulib-render-scene.md) | `mesh-core`, `render-material` |
 | [render-texture](mulib-render-texture.md) | `img-sampler`, `mesh-core` |
 | [route-negotiated](engineering-kernels.md) | `graph-core`, `num-core`, `route-global`, `storage-core` |
@@ -2056,7 +2059,7 @@ Compatibility group: `parsec`, `peg`.
 | [yaml](mulib-yaml.md) | `json`, `strbuf`, `utf8` |
 | [yantlr](mulib-yantlr.md) | `arena`, `json`, `parsec`, `peg`, `strbuf`, `utf8` |
 
-## Stratum 5 (106 modules)
+## Stratum 5 (107 modules)
 
 | Module | Direct dependencies |
 | --- | --- |
@@ -2142,6 +2145,7 @@ Compatibility group: `parsec`, `peg`.
 | [prettyemit](mulib-prettyemit.md) | `prettydoc` |
 | [render-bvh](mulib-render-bvh.md) | `mesh-core`, `render-scene` |
 | [render-camera](mulib-render-camera.md) | `mesh-core`, `render-scene` |
+| [render-gles](mulib-render-gles.md) | `render-pass` |
 | [render-pathtrace](mulib-render-pathtrace.md) | `mesh-core`, `render-bsdf`, `render-sampling`, `render-scene` |
 | [render-shadow](mulib-render-shadow.md) | `mesh-core`, `render-scene` |
 | [retgtk-object](graphics-overlay.md) | `gui-core` |

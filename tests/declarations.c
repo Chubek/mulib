@@ -1304,4 +1304,8 @@
 #include "mulib-typeinfer-subtype.h"
 #include "mulib-typeinfer-unify.h"
 #include "mulib-typeinfer.h"
+#include "mulib-geom2-queries.h"
+#include "mulib-geom3-queries.h"
+#include "mulib-render-gles.h"
+#include "mulib-render-pass.h"
 int main(void) { return 0; }

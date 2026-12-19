@@ -7,8 +7,8 @@ inspiration:
 - ctl (user-supplied)
 - klib (user-supplied)
 license: MIT
-module_count: 2309
-implemented_module_count: 1565
+module_count: 2313
+implemented_module_count: 1569
 bounded_module_count: 744
 modules:
 - name: scrape-documentir
@@ -18065,6 +18065,34 @@ modules:
   purpose: "Umbrella for type inference, analysis, and type-directed synthesis."
   dependencies: [typeinfer-bidirectional, typeinfer-core, typeinfer-flow, typeinfer-hm, typeinfer-inhabit, typeinfer-subtype, typeinfer-unify]
   status: implemented
+- name: geom2-queries
+  header: kernels/mulib-geom2-queries.h
+  manual: manual/mulib-geom2-queries.md
+  macro: MULIB_IMPL_GEOM2_QUERIES
+  purpose: "Allocation-free 2D projection, intersection and measurement kernels."
+  dependencies: [geom2-core]
+  status: implemented
+- name: geom3-queries
+  header: kernels/mulib-geom3-queries.h
+  manual: manual/mulib-geom3-queries.md
+  macro: MULIB_IMPL_GEOM3_QUERIES
+  purpose: "Allocation-free 3D projection, intersection and measurement kernels."
+  dependencies: [mesh-core]
+  status: implemented
+- name: render-gles
+  header: kernels/mulib-render-gles.h
+  manual: manual/mulib-render-gles.md
+  macro: MULIB_IMPL_RENDER_GLES
+  purpose: "Submit render-pass operations to a current OpenGL ES 3 context."
+  dependencies: [render-pass]
+  status: implemented
+- name: render-pass
+  header: kernels/mulib-render-pass.h
+  manual: manual/mulib-render-pass.md
+  macro: MULIB_IMPL_RENDER_PASS
+  purpose: "ArchML dispatch and paired scalar and GLSL ES 3.00 rendering passes."
+  dependencies: [archml]
+  status: implemented
 project_files:
 - file: tests/harness-kernels/implementation.c
   purpose: Shared C11 implementation and dependency closure for the harness-kernel fixtures.
@@ -23072,3 +23100,13 @@ project_files:
   purpose: "Focused regression suite for test_typeinfer_subtype."
 - file: tests/test_typeinfer_unify.c
   purpose: "Focused regression suite for test_typeinfer_unify."
+- file: examples/modules/geom2-queries.c
+  purpose: "Standalone checked usage example for geom2-queries."
+- file: examples/modules/geom3-queries.c
+  purpose: "Standalone checked usage example for geom3-queries."
+- file: examples/modules/render-gles.c
+  purpose: "Standalone checked usage example for render-gles."
+- file: examples/modules/render-pass.c
+  purpose: "Standalone checked usage example for render-pass."
+- file: tests/test_render_queries.c
+  purpose: "Focused regression suite for test_render_queries."

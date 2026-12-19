@@ -1,0 +1,5 @@
+(archml 1 render-gles
+ (target render-gles (bits 32) (endian little)
+   (default-features (ref feature rgba8) (ref feature gles3)))
+ (feature rgba8)
+ (feature gles3 (requires (ref feature rgba8))))

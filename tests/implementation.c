@@ -1,3 +1,7 @@
+#define MULIB_IMPL_GEOM2_QUERIES
+#define MULIB_IMPL_GEOM3_QUERIES
+#define MULIB_IMPL_RENDER_GLES
+#define MULIB_IMPL_RENDER_PASS
 #define MULIB_IMPL_TYPEINFER_BIDIRECTIONAL
 #define MULIB_IMPL_TYPEINFER_CORE
 #define MULIB_IMPL_TYPEINFER_FLOW
@@ -2616,3 +2620,7 @@
 #include "mulib-typeinfer-subtype.h"
 #include "mulib-typeinfer-unify.h"
 #include "mulib-typeinfer.h"
+#include "mulib-geom2-queries.h"
+#include "mulib-geom3-queries.h"
+#include "mulib-render-gles.h"
+#include "mulib-render-pass.h"

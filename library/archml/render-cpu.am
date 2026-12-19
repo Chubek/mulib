@@ -1,0 +1,5 @@
+(archml 1 render-cpu
+ (target render-cpu (bits 32) (endian little)
+   (default-features (ref feature rgba8) (ref feature scalar)))
+ (feature rgba8)
+ (feature scalar (requires (ref feature rgba8))))
